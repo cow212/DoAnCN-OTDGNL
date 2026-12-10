@@ -35,7 +35,8 @@
                     <a href="kho-de-thi.html" class="px-3 py-2 rounded-lg bg-brand-50 text-brand-600 font-semibold transition">Kho đề thi</a>
                 </nav>
             </div>
-            <button id="backBtn" type="button" class="px-4 py-2 rounded-lg text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 shadow-sm transition">← Quay lại</button>
+            <!-- Hệ thống tài khoản thu gọn (dùng chung auth-nav.js) -->
+            <div id="authArea" class="relative flex items-center"></div>
         </div>
     </header>
 
@@ -161,11 +162,9 @@
             }
         }
 
-        document.getElementById('backBtn').addEventListener('click', () => {
-            window.location.href = 'index.html';
-        });
-
         init();
     </script>
+<script src="stroke-icons.js"></script>
+<script src="auth-nav.js"></script>
 </body>
 </html>

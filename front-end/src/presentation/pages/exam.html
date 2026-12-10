@@ -37,7 +37,11 @@
                     <a href="kho-de-thi.html" class="px-3 py-2 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">Kho đề thi</a>
                 </nav>
             </div>
-            <button id="backBtn" type="button" class="px-4 py-2 rounded-lg text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 shadow-sm transition">← Quay lại</button>
+            <div class="flex items-center gap-3">
+                <button id="backBtn" type="button" class="hidden sm:inline-flex px-3 py-2 rounded-lg text-sm font-bold text-slate-500 hover:text-brand-600 hover:bg-brand-50 transition">← Quay lại</button>
+                <!-- Hệ thống tài khoản thu gọn (dùng chung auth-nav.js) -->
+                <div id="authArea" class="relative flex items-center"></div>
+            </div>
         </div>
     </header>
 
@@ -141,6 +145,8 @@
                 msg.textContent = "Đã nộp bài thành công.";
                 msg.className = "text-sm text-emerald-600 font-medium";
 
+                recordExamActivity(data.ScorePercentage, data.CorrectCount, data.TotalQuestions);
+
                 const resultBox = document.getElementById('resultBox');
                 const summary = document.getElementById('resultSummary');
                 const details = document.getElementById('resultDetails');
@@ -167,9 +173,28 @@
         });
 
         document.getElementById('backBtn').addEventListener('click', () => {
-            localStorage.removeItem('user');
             window.location.href = 'index.html';
         });
+
+        /* ===== Ghi nhận hoạt động luyện tập → heatmap ở Trang cá nhân ===== */
+        function recordExamActivity(pct, correct, total) {
+            try {
+                const d = new Date();
+                const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+                let store;
+                try { store = JSON.parse(localStorage.getItem('otdgnl_activity') || 'null'); } catch (e) { store = null; }
+                if (!store || !store.days) store = { demo: false, days: {} };
+                store.days = store.days || {};
+                store.days[key] = (store.days[key] || 0) + 1;   // +1 hoạt động cho ngày hôm nay
+                localStorage.setItem('otdgnl_activity', JSON.stringify(store));
+
+                let scores = [];
+                try { scores = JSON.parse(localStorage.getItem('otdgnl_scores') || '[]'); } catch (e) { scores = []; }
+                if (!Array.isArray(scores)) scores = [];
+                scores.unshift({ date: key, pct: pct, correct: correct, total: total });
+                localStorage.setItem('otdgnl_scores', JSON.stringify(scores.slice(0, 50)));
+            } catch (e) { /* không chặn nộp bài nếu lỗi lưu trữ */ }
+        }
 
         const selectedSubject = new URLSearchParams(window.location.search).get('subject');
         const selectedExamCode = new URLSearchParams(window.location.search).get('examCode');
@@ -197,5 +222,7 @@
 
         init();
     </script>
+<script src="stroke-icons.js"></script>
+<script src="auth-nav.js"></script>
 </body>
 </html>

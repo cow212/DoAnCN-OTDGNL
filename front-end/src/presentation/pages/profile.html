@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trang Cá Nhân - Ôn Thi ĐGNL</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui'] },
+                    colors: { brand: { 50: '#fef2f2', 100: '#fee2e2', 500: '#ef4444', 600: '#dc2626', 700: '#b91c1c' } }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        /* Heatmap chuẩn GitHub: lưới NGANG (CSS Grid, auto-flow column)
+           — mỗi cột = 1 tuần × 7 ô (T2..CN), 52–53 cột trải theo chiều ngang */
+        .hm-grid { display: inline-grid; grid-auto-flow: column; grid-template-rows: repeat(7, 12px); grid-auto-columns: 12px; gap: 3px; }
+        .hm-cell { width: 12px; height: 12px; border-radius: 2px; transition: transform .12s ease; cursor: pointer; }
+        .hm-cell:hover { transform: scale(1.3); outline: 1.5px solid #64748b; border-radius: 4px; }
+        /* Khung cuộn ngang mượt (dữ liệu nhiều năm không vỡ / không tràn dọc) */
+        .hm-scroll { overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+        .hm-scroll::-webkit-scrollbar { height: 8px; }
+        .hm-scroll::-webkit-scrollbar-thumb { background: #d0d7de; border-radius: 4px; }
+        .hm-scroll::-webkit-scrollbar-track { background: transparent; }
+        .plan-check:checked + span { text-decoration: line-through; color: #94a3b8; }
+        .modal-enter { animation: modalIn .18s ease-out; }
+        @keyframes modalIn { from { opacity: 0; transform: scale(.96) translateY(8px); } to { opacity: 1; transform: none; } }
+    </style>
+</head>
+<body class="bg-white text-slate-800 antialiased min-h-screen">
+
+    <!-- Header cố định -->
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur border-b border-slate-200">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <a href="index.html" class="flex items-center gap-2 font-black text-xl text-brand-700">
+                    <span class="inline-flex w-8 h-8 items-center justify-center rounded-lg bg-brand-600 text-white">
+                        <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M12 2l9 6-9 6-9-6 9-6zm0 8.5l9 5.5-9 6-9-5.5 9-5.5z"/></svg>
+                    </span>
+                    Ôn Thi ĐGNL
+                </a>
+                <nav class="hidden md:flex items-center gap-1 text-sm font-medium">
+                    <a href="kho-de-thi.html" class="px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition">Kho đề thi</a>
+                    <a href="profile.html" class="px-3 py-2 rounded-lg bg-slate-100 text-slate-900 font-semibold transition">Trang cá nhân</a>
+                </nav>
+            </div>
+
+            <!-- Avatar → dropdown (Trang cá nhân / Cài đặt / Đăng xuất) -->
+            <div id="authArea" class="relative flex items-center"></div>
+        </div>
+    </header>
+
+    <main class="pb-20 px-4">
+        <div class="max-w-5xl mx-auto pt-8 space-y-8">
+
+            <!-- ======== A. Hồ sơ tối giản ======== -->
+            <section class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-7">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-5">
+                    <div id="profileAvatar"
+                         class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-slate-800 text-white flex items-center justify-center text-2xl sm:text-3xl font-semibold ring-1 ring-slate-900/10 shrink-0"></div>
+                    <div class="flex-1 min-w-0">
+                        <h1 id="profileName" class="text-2xl font-bold text-slate-900 truncate leading-tight">Học viên</h1>
+                        <div class="flex items-center gap-3 mt-1.5 flex-wrap">
+                            <span id="profileHandle" class="text-sm text-slate-500"></span>
+                            <span id="profileRole" class="px-2.5 py-0.5 rounded-full border border-slate-200 bg-white text-xs font-semibold text-slate-500"></span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2.5 shrink-0">
+                        <a href="kho-de-thi.html"
+                           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-brand-600 border border-slate-200 bg-white hover:bg-brand-50 hover:border-brand-200 transition">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                            Luyện tập
+                        </a>
+                        <button id="openGoalBtnTop" type="button"
+                                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 transition">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                            Mục tiêu
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ======== B. Số liệu kỷ luật ======== -->
+            <section id="statsGrid" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></section>
+
+            <!-- ======== C. Heatmap rèn luyện kỷ luật (GitHub style) ======== -->
+            <section class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900 flex items-center gap-2.5">
+                            <span class="text-[#656d76] inline-flex">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                            </span>
+                            Biểu đồ rèn luyện kỷ luật
+                        </h2>
+                    </div>
+                    <!-- Chuỗi ngày: ngọn lửa nét mảnh -->
+                    <div class="flex items-center gap-2.5 px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50">
+                        <span class="text-[#656d76] inline-flex">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+                        </span>
+                        <span class="text-sm font-medium text-slate-500">
+                            <span id="streakCount" class="font-bold text-slate-900">0</span>
+                            <span class="text-slate-700 font-semibold">ngày liên tục</span>
+                        </span>
+                    </div>
+                </div>
+
+                <div id="demoChip" class="hidden mb-5 flex items-center gap-2 text-xs text-slate-500 font-medium">
+                    <span class="inline-block w-1.5 h-1.5 rounded-full bg-slate-300"></span>
+                    Đang hiển thị dữ liệu demo — làm bài thật trong
+                    <a href="kho-de-thi.html" class="text-slate-700 font-semibold underline underline-offset-2 hover:text-brand-600 transition">Kho đề thi</a>
+                    để ghi nhận
+                    <button id="clearDemoBtn" type="button" class="text-slate-400 hover:text-slate-700 font-semibold transition" title="Xóa dữ liệu demo">Xóa demo</button>
+                </div>
+
+                <!-- Tab chọn năm (kiểu GitHub) — neo bên tay phải -->
+                <div class="flex items-center justify-end mb-4">
+                    <div id="hmYears" class="flex items-center gap-1.5"></div>
+                </div>
+
+                <!-- Lưới cuộn ngang: cột = tuần (T2 → chủ nhật), ≈52–53 cột mỗi năm -->
+                <div class="hm-scroll pb-1">
+                    <div class="min-w-max">
+                        <div id="hmMonths" class="flex gap-[3px] mb-1.5 pl-8"></div>
+                        <div class="flex">
+                            <div class="w-7 flex flex-col gap-[3px] pr-1 text-[9px] leading-[12px] text-slate-400 font-medium">
+                                <span>T2</span><span></span><span>T4</span><span></span><span>T6</span><span></span><span></span>
+                            </div>
+                            <div id="heatmap" class="hm-grid"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thanh gradient mức độ: nằm dưới biểu đồ, căn giữa -->
+                <div class="mt-4 flex items-center justify-center gap-2 text-xs text-slate-500 font-medium">
+                    <span>Ít hơn</span>
+                    <span class="hm-cell" style="background:#eaeef2"></span>
+                    <span class="hm-cell" style="background:#fecaca"></span>
+                    <span class="hm-cell" style="background:#f87171"></span>
+                    <span class="hm-cell" style="background:#ef4444"></span>
+                    <span class="hm-cell" style="background:#b91c1c"></span>
+                    <span>Nhiều hơn</span>
+                </div>
+            </section>
+
+            <!-- ======== D. Mục tiêu điểm số & Kế hoạch ôn thi tự động ======== -->
+            <section id="muc-tieu" class="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 scroll-mt-24">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-7">
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900 flex items-center gap-2.5">
+                            <span class="text-[#656d76] inline-flex">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                            </span>
+                            Mục tiêu điểm số &amp; lộ trình ôn thi
+                        </h2>
+                        <p class="text-sm text-slate-500 mt-1">Nhập điểm mong muốn + ngày thi — hệ thống tự dựng lộ trình theo tuần.</p>
+                    </div>
+                    <button id="openGoalBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-700 border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 transition">
+                        <svg class="w-4 h-4 text-[#656d76]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                        Đặt / Sửa mục tiêu
+                    </button>
+                </div>
+
+                <!-- Trạng thái chưa có mục tiêu -->
+                <div id="goalEmpty" class="hidden rounded-xl border border-dashed border-slate-300 p-10 text-center">
+                    <div class="w-12 h-12 mx-auto mb-4 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-center text-[#656d76]">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                    </div>
+                    <p class="font-semibold text-slate-900 mb-1">Chưa đặt mục tiêu nào</p>
+                    <p class="text-sm text-slate-500 mb-5">Đặt điểm mong muốn và ngày thi để nhận lộ trình ôn tập tự động theo tuần.</p>
+                    <button data-open-goal type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 transition">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                        Đặt mục tiêu ngay
+                    </button>
+                </div>
+
+                <!-- Trạng thái đã có mục tiêu -->
+                <div id="goalContent" class="hidden space-y-7">
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="rounded-xl border border-slate-200 bg-white p-5">
+                            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Điểm mục tiêu</p>
+                            <p class="text-xl font-bold text-slate-900"><span id="gTarget">—</span></p>
+                        </div>
+                        <div class="rounded-xl border border-slate-200 bg-white p-5">
+                            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Ngày thi dự kiến</p>
+                            <p class="text-xl font-bold text-slate-900" id="gExamDate">—</p>
+                        </div>
+                        <div class="rounded-xl border border-slate-200 bg-white p-5">
+                            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Thời gian còn lại</p>
+                            <p class="text-xl font-bold text-slate-900" id="gTimeLeft">—</p>
+                        </div>
+                        <div class="rounded-xl border border-slate-200 bg-white p-5">
+                            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Kết quả gần nhất</p>
+                            <p class="text-xl font-bold text-slate-900" id="gLastScore">—</p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="text-sm font-semibold text-slate-700 flex items-center gap-2">Tiến độ lộ trình
+                                <span id="gSourceBadge" class="hidden px-2 py-0.5 rounded-md border border-slate-200 bg-slate-50 text-[10px] font-semibold text-[#656d76] uppercase tracking-wide"></span>
+                            </span>
+                            <span class="text-sm font-semibold text-slate-500" id="gProgressText">0/0 nhiệm vụ</span>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                            <div id="gProgressBar" class="h-full rounded-full bg-brand-600 transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div id="planList" class="space-y-4"></div>
+                </div>
+            </section>
+
+            <!-- Footer -->
+            <footer class="text-center text-slate-400 text-sm pt-2">
+                © 2026 Hệ thống ôn thi ĐGNL. All rights reserved.
+            </footer>
+        </div>
+    </main>
+
+    <!-- ======== Modal mục tiêu ======== -->
+    <div id="goalModal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+        <div class="modal-enter w-full max-w-md rounded-2xl border border-slate-200 bg-white shadow-xl p-8">
+            <div class="text-center mb-7">
+                <div class="w-12 h-12 mx-auto mb-4 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-center text-[#656d76]">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900">Mục tiêu của bạn</h3>
+            </div>
+            <div class="space-y-5">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Điểm mục tiêu mong muốn</label>
+                    <input id="goalScore" type="number" min="200" max="1200" step="10" value="900"
+                           class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-slate-900 font-semibold focus:border-brand-500 focus:ring-4 focus:ring-brand-50 transition outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-700 mb-1.5">Ngày thi dự kiến</label>
+                    <input id="goalDate" type="date"
+                           class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-slate-900 font-semibold focus:border-brand-500 focus:ring-4 focus:ring-brand-50 transition outline-none">
+                </div>
+                <p id="goalError" class="hidden text-sm font-medium text-red-600 text-center"></p>
+            </div>
+            <!-- Trạng thái loading (đang tạo lộ trình) -->
+            <p id="goalLoading" class="hidden mt-5 text-sm font-medium text-slate-500 flex items-center justify-center gap-2">
+                <svg class="animate-spin w-4 h-4 text-brand-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10" opacity="0.25"/><path d="M12 2a10 10 0 0 1 10 10"/></svg>
+                Đang thiết kế lộ trình, vui lòng chờ...
+            </p>
+            <div class="mt-5 flex gap-3">
+                <button id="closeGoalModal" type="button" class="flex-1 py-2.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-50 transition">Hủy</button>
+                <button id="saveGoalBtn" type="button" class="flex-[2] inline-flex items-center justify-center gap-2 py-2.5 rounded-lg text-white bg-brand-600 hover:bg-brand-700 text-sm font-semibold transition disabled:opacity-60 disabled:cursor-not-allowed">
+                    <svg id="saveSpinner" class="hidden animate-spin w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10" opacity="0.25"/><path d="M12 2a10 10 0 0 1 10 10"/></svg>
+                    <span id="saveGoalLabel">Lưu mục tiêu</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tooltip của heatmap -->
+    <div id="hmTooltip" class="fixed z-[110] hidden px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium shadow-lg pointer-events-none whitespace-nowrap"></div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-[120] hidden items-center gap-2.5 px-4 py-3 rounded-xl border border-slate-700 bg-slate-900 text-white text-sm font-medium shadow-xl">
+        <span id="toastText"></span>
+    </div>
+
+    <script src="stroke-icons.js"></script>
+    <script src="auth-nav.js"></script>
+    <script>
+        /* =========================================================
+           0) Bảo vệ trang + tiện ích chung
+        ========================================================= */
+        if (!localStorage.getItem('user')) { window.location.href = 'login.html'; }
+
+        function esc(s) {
+            return String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+        }
+        function startOfDay(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
+        function pad(n) { return String(n).padStart(2, '0'); }
+        function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+        function parseISO(v) { const a = String(v).split('-').map(Number); return new Date(a[0], (a[1] || 1) - 1, a[2] || 1); }
+        function fmtShort(d) { return d.getDate() + '/' + (d.getMonth() + 1); }
+        function fmtLong(d) { return d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' }); }
+
+        /* ------- Icon nét mảnh: dùng chung bộ stroke-icons.js (đơn sắc, 1.75px) ------- */
+        function icon(name, cls) {
+            return window.StrokeIcons ? window.StrokeIcons.svg(name, cls) : '';
+        }
+
+        function getUser() {
+            try { return JSON.parse(localStorage.getItem('user') || 'null'); } catch (e) { return null; }
+        }
+        const me = getUser() || {};
+
+        /* ===== Hồ sơ trên thẻ —— avatar đơn sắc nền tối ===== */
+        (function renderIdentity() {
+            const name = String(me.FullName || me.Username || 'Học viên').trim();
+            const handle = String(me.Username || me.username || '').trim();
+            const isAdmin = String(me.Role || '').toLowerCase() === 'admin';
+            const parts = name.replace(/[^\p{L}\d _-]/gu, '').trim().split(/\s+/);
+            const ini = parts.length >= 2 ? (parts[0][0] + parts[parts.length - 1][0]) : (parts[0] || '?');
+
+            const av = document.getElementById('profileAvatar');
+            av.className = 'w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-slate-800 text-white flex items-center justify-center text-2xl sm:text-3xl font-semibold ring-1 ring-slate-900/10 shrink-0';
+            av.textContent = ini.toUpperCase();
+            document.getElementById('profileName').textContent = name;
+            document.getElementById('profileHandle').textContent = handle ? '@' + handle : '';
+            document.getElementById('profileRole').textContent = isAdmin ? 'Quản trị viên' : 'Học viên';
+        })();
+
+        /* =========================================================
+           1) Kho hoạt động luyện tập (localStorage: otdgnl_activity)
+              { demo: bool, days: { 'YYYY-MM-DD': số hoạt động } }
+        ========================================================= */
+        const ACT_KEY = 'otdgnl_activity';
+
+        function ensureActivity() {
+            try {
+                const raw = JSON.parse(localStorage.getItem(ACT_KEY) || 'null');
+                if (raw && raw.days) return raw;
+            } catch (e) { /* seed dưới */ }
+
+            // Lần đầu vào trang: sinh dữ liệu demo (~ 14 tháng qua) để heatmap & tab năm trước có hình dạng
+            const days = {};
+            const today = startOfDay(new Date());
+            for (let i = 420; i >= 0; i--) {
+                const d = new Date(today); d.setDate(d.getDate() - i);
+                const dow = d.getDay();
+                let p = (dow === 0 || dow === 6) ? 0.78 : 0.55;      // cuối tuần chăm hơn
+                if (i % 23 === 0) p = 0.12;                          // thỉnh thoảng nghỉ
+                if (Math.random() < p) days[iso(d)] = 1 + Math.floor(Math.random() * 8);
+            }
+            for (let i = 0; i < 5; i++) {                            // giữ chuỗi đầu tiên luôn "nóng"
+                const d = new Date(today); d.setDate(d.getDate() - i);
+                days[iso(d)] = Math.max(days[iso(d)] || 0, 1 + Math.floor(Math.random() * 6));
+            }
+            const store = { demo: true, days: days };
+            localStorage.setItem(ACT_KEY, JSON.stringify(store));
+            return store;
+        }
+
+        function getActivity() {
+            try { const r = JSON.parse(localStorage.getItem(ACT_KEY) || 'null'); return (r && r.days) ? r : ensureActivity(); }
+            catch (e) { return ensureActivity(); }
+        }
+
+        function levelOf(n) { return n <= 0 ? 0 : n <= 1 ? 1 : n <= 3 ? 2 : n <= 6 ? 3 : 4; }
+        const LEVEL_BG = ['#eaeef2', '#fecaca', '#f87171', '#ef4444', '#b91c1c'];
+
+        /* =========================================================
+           2) Heatmap rèn luyện kỷ luật — chuẩn GitHub
+              • Lưới NGANG (CSS Grid, auto-flow column):
+                mỗi cột = 1 tuần × 7 ngày (T2 … Chủ nhật), 52–53 cột/năm
+              • Tab chọn năm + khung cuộn ngang → không tràn / không vỡ layout
+        ========================================================= */
+        const mondayBefore = (d) => { const x = startOfDay(d); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; };
+        const sundayAfter  = (d) => { const x = startOfDay(d); x.setDate(x.getDate() + (7 - x.getDay()) % 7); return x; };
+
+        /* Các năm hiển thị tab: năm hiện tại + các năm có dữ liệu (tối đa 4) */
+        function activityYears(days) {
+            const years = new Set([startOfDay(new Date()).getFullYear()]);
+            for (const k in days) {
+                const y = parseInt(String(k).slice(0, 4), 10);
+                if (y && y > 2000) years.add(y);
+            }
+            return Array.from(years).sort((a, b) => b - a).slice(0, 4);
+        }
+
+        let hmYear = startOfDay(new Date()).getFullYear();   // năm đang xem
+
+        function renderYearTabs(days) {
+            const years = activityYears(days);
+            if (!years.includes(hmYear)) hmYear = years[0];
+            document.getElementById('hmYears').innerHTML = years.map(y =>
+                `<button type="button" data-year="${y}" class="px-3 py-1.5 rounded-md text-xs font-semibold transition border ${
+                    y === hmYear
+                        ? 'bg-slate-900 text-white border-slate-900'
+                        : 'bg-white text-slate-500 border-slate-200 hover:text-slate-900 hover:bg-slate-50'
+                }">${y}</button>`).join('');
+        }
+
+        document.getElementById('hmYears').addEventListener('click', (e) => {
+            const b = e.target.closest('button[data-year]');
+            if (!b) return;
+            const y = Number(b.dataset.year);
+            if (y === hmYear) return;
+            hmYear = y;
+            renderHeatmap();
+        });
+
+        /* =========================================================
+           Render lưới năm đang chọn (mặc định: năm hiện tại)
+        ========================================================= */
+        function renderHeatmap() {
+            const store = getActivity();
+            const days = store.days || {};
+            const today = startOfDay(new Date());
+
+            /* Phạm vi năm đang xem: tuần chứa 01/01 → tuần chứa 31/12 (≈52–53 cột) */
+            const y = hmYear;
+            const start = mondayBefore(new Date(y, 0, 1));
+            const end = sundayAfter(new Date(y, 11, 31));
+            // Hai cạnh đều neo đúng 7 ngày → số cột = chính xác độ rộng (52–53)
+            const weeks = Math.round((end - start) / 86400000 / 7);
+
+            renderYearTabs(days);
+
+            const hm = document.getElementById('heatmap');
+            const months = document.getElementById('hmMonths');
+            hm.innerHTML = ''; months.innerHTML = '';
+
+            const monthLabels = ['T1','T2','T3','T4','T5','T6','T7','T8','T9','T10','T11','T12'];
+            const jan1 = new Date(y, 0, 1);
+            const dec31 = new Date(y, 11, 31);
+
+            for (let col = 0; col < weeks; col++) {
+                let label = '';
+                for (let row = 0; row < 7; row++) {
+                    const d = new Date(start); d.setDate(start.getDate() + col * 7 + row);
+                    const cell = document.createElement('div');
+                    cell.className = 'hm-cell';
+                    const visible = d >= jan1 && d <= dec31 && d <= today;
+                    if (!visible) {
+                        cell.style.visibility = 'hidden';   // ô ngoài năm / tương lai: giữ lưới phẳng
+                    } else {
+                        const n = days[iso(d)] || 0;
+                        cell.style.background = LEVEL_BG[levelOf(n)];
+                        cell.dataset.tip = d.toLocaleDateString('vi-VN', { day: 'numeric', month: 'long', year: 'numeric' }) +
+                            ' — ' + (n > 0 ? n + ' hoạt động' : 'Không có hoạt động');
+                        if (d.getDate() === 1) label = monthLabels[d.getMonth()];
+                    }
+                    hm.appendChild(cell);   // grid auto-flow column: 7 ô đầu = cột 1 …
+                }
+                const lm = document.createElement('div');
+                lm.className = 'text-[9px] leading-[12px] text-slate-400 font-medium';
+                lm.style.width = '12px';    // trùng nhịp 12px + gap 3px của lưới
+                lm.textContent = label;
+                months.appendChild(lm);
+            }
+
+            renderStats(days, today, store);
+        }
+
+        function renderStats(days, today, store) {
+            // Chuỗi hiện tại: đếm ngược từ hôm nay (nếu hôm nay chưa học thì tính từ hôm qua)
+            let cursor = new Date(today);
+            if (!(days[iso(cursor)] > 0)) cursor.setDate(cursor.getDate() - 1);
+            let current = 0;
+            while (days[iso(cursor)] > 0) { current++; cursor.setDate(cursor.getDate() - 1); }
+
+            // Chuỗi dài nhất: quét toàn bộ lịch sử (tất cả các năm)
+            let longest = 0, run = 0, prevDate = null;
+            const sortedKeys = Object.keys(days).sort();
+            for (const k of sortedKeys) {
+                if ((days[k] || 0) <= 0) { run = 0; prevDate = null; continue; }
+                const d = parseISO(k);
+                run = (prevDate && Math.round((d - prevDate) / 86400000) === 1) ? run + 1 : 1;
+                prevDate = d;
+                longest = Math.max(longest, run);
+            }
+
+            let total = 0, activeDays = 0;
+            for (const k in days) { total += days[k]; if (days[k] > 0) activeDays++; }
+
+            document.getElementById('streakCount').textContent = current;
+
+            /* Thẻ số liệu tối giản: viền mảnh, icon nét mảnh đơn sắc */
+            const stats = [
+                { icon: 'flame',        label: 'Chuỗi hiện tại',    value: current },
+                { icon: 'award',        label: 'Chuỗi dài nhất',    value: longest },
+                { icon: 'check-square', label: 'Tổng hoạt động',    value: total },
+                { icon: 'calendar',     label: 'Ngày có luyện tập', value: activeDays }
+            ];
+            document.getElementById('statsGrid').innerHTML = stats.map(s => `
+                <div class="rounded-2xl border border-slate-200 bg-white p-6">
+                    <div class="w-10 h-10 rounded-lg border border-slate-200 bg-slate-50 flex items-center justify-center mb-4">
+                        <span class="text-[#656d76] inline-flex">${icon(s.icon, 'w-[18px] h-[18px]')}</span>
+                    </div>
+                    <p class="text-3xl font-bold text-slate-900 leading-none">${s.value}</p>
+                    <p class="text-xs font-medium text-slate-500 mt-2">${s.label}</p>
+                </div>`).join('');
+
+            // Chip dữ liệu demo
+            const chip = document.getElementById('demoChip');
+            chip.classList.toggle('hidden', !store.demo);
+        }
+
+        /* Tooltip heatmap (event delegation) */
+        const tip = document.getElementById('hmTooltip');
+        document.getElementById('heatmap').addEventListener('mouseover', (e) => {
+            const c = e.target.closest('.hm-cell[data-tip]');
+            if (!c) return;
+            tip.textContent = c.dataset.tip;
+            tip.classList.remove('hidden');
+        });
+        document.getElementById('heatmap').addEventListener('mousemove', (e) => {
+            if (tip.classList.contains('hidden')) return;
+            tip.style.left = Math.min(e.clientX + 12, window.innerWidth - tip.offsetWidth - 8) + 'px';
+            tip.style.top = (e.clientY - 36) + 'px';
+        });
+        document.getElementById('heatmap').addEventListener('mouseout', () => tip.classList.add('hidden'));
+
+        /* Xóa dữ liệu demo */
+        document.getElementById('clearDemoBtn').addEventListener('click', () => {
+            localStorage.setItem(ACT_KEY, JSON.stringify({ demo: false, days: {} }));
+            toast('Đã xóa dữ liệu demo — heatmap trắng từ đầu.');
+            renderHeatmap();
+        });
+
+        /* =========================================================
+           3) Mục tiêu & lộ trình ôn thi (tự động tạo từ mục tiêu)
+           Backend : POST /api/roadmap/generate { targetScore, examDate, username? }
+           Storage :
+             otdgnl_goal       { targetScore, examDate, source, daysLeft, createdAt, plan }
+             otdgnl_plan_ticks { "p{pi}w{no}t{ti}": true }
+        ========================================================= */
+        const GOAL_KEY = 'otdgnl_goal';
+        const TICKS_KEY = 'otdgnl_plan_ticks';
+        const API_BASE_URL = 'http://localhost:8000/api';
+        const openPhases = new Set([0]);   // accordion: mặc định mở giai đoạn đầu
+
+        /* ---- Bộ nhiệm vụ dự phòng khi backend/AI không khả dụng ---- */
+        const FALLBACK_PHASES = [
+            {
+                name: 'Vá lỗ hổng nền tảng',
+                focus: ['Chẩn đoán trình độ & tìm lỗ hổng kiến thức', 'Khoảng trống lý thuyết — công thức cốt lõi', 'Nền móng đọc hiểu & suy luận'],
+                tasks: [
+                    'Làm bài chẩn đoán nhanh toàn môn để tìm lỗ hổng kiến thức',
+                    'Ôn lại lý thuyết — công thức cốt lõi của các môn yếu',
+                    'Trắc nghiệm nền tảng: 100 câu không bấm giờ',
+                    'Mở sổ tay lỗi sai (error log)',
+                    'Học 50 từ vựng / công thức thường gặp trong đề'
+                ]
+            },
+            {
+                name: 'Luyện chuyên sâu',
+                focus: ['Tăng tốc độ giải & độ chính xác', 'Kỹ thuật quản lý thời gian khi thi', 'Khắc phục các dạng câu dễ sai'],
+                tasks: [
+                    'Luyện chuyên sâu từng dạng bài (2 chủ đề / tuần)',
+                    'Hoàn thành 200 câu phân loại có lời giải chi tiết',
+                    'Luyện theo đồng hồ: 45 phút cho mỗi chủ đề',
+                    'Giải lại toàn bộ câu sai trong error log của tuần',
+                    'Bài kiểm tra ngắn cuối tuần để đo tiến bộ'
+                ]
+            },
+            {
+                name: 'Luyện đề tổng lực',
+                focus: ['Đề tổng lực theo khung giờ thi thật', 'Chiến lược phân bổ thời gian làm bài', 'Tổng rà soát trước ngày thi'],
+                tasks: [
+                    'Luyện đề tổng lực đúng khung giờ thi thật (3–5 đề)',
+                    'Rút kinh nghiệm từng đề: nhóm lỗi theo dạng câu',
+                    'Chuẩn hóa phân bổ thời gian làm bài cho ngày thi',
+                    'Đọc lại toàn bộ sổ tay lỗi sai + công thức',
+                    'Giữ nhịp sinh hoạt, ngủ đủ & chuẩn bị tâm lý'
+                ]
+            }
+        ];
+
+        function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+
+        /* Lộ trình offline cùng cấu trúc JSON AI trả (giới hạn ≤ 24 tuần) */
+        function buildOfflinePlan(examDateISO) {
+            const today = startOfDay(new Date());
+            const exam = parseISO(examDateISO);
+            let daysLeft = Math.round((exam - today) / 86400000);
+            if (daysLeft < 1) daysLeft = 1;
+            const weeks = Math.max(1, Math.min(24, Math.ceil(daysLeft / 7)));
+
+            let names;
+            if (weeks < 2) { names = [FALLBACK_PHASES[2]]; }
+            else if (weeks === 2) { names = [FALLBACK_PHASES[0], FALLBACK_PHASES[2]]; }
+            else {
+                const finalW = weeks >= 6 ? 2 : 1;
+                const f = Math.max(1, Math.round((weeks - finalW) * 0.4));
+                names = [
+                    ...Array.from({ length: f }, () => FALLBACK_PHASES[0]),
+                    ...Array.from({ length: Math.max(0, weeks - f - finalW) }, () => FALLBACK_PHASES[1]),
+                    ...Array.from({ length: finalW }, () => FALLBACK_PHASES[2])
+                ];
+            }
+
+            const span = daysLeft + 1;   // phủ cả ngày thi
+            const phases = [];
+            names.forEach((ph, idx) => {
+                if (!phases.length || phases[phases.length - 1].phaseName !== ph.name) {
+                    phases.push({ phaseName: ph.name, weeks: [] });
+                }
+                phases[phases.length - 1].weeks.push({
+                    weekNumber: idx + 1,
+                    focusTopic: ph.focus[idx % ph.focus.length],
+                    tasks: ph.tasks,
+                    startDate: iso(addDays(today, Math.round(idx * span / weeks))),
+                    endDate: iso(addDays(today, Math.round((idx + 1) * span / weeks) - 1))
+                });
+            });
+            return phases;
+        }
+
+        /* ---- HTTP client gọn (timeout 60s, lỗi dạng text từ FastAPI) ---- */
+        async function apiSend(path, method, body) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 120000);   // chờ AI tối đa 120s (Free tier có lúc chậm)
+            try {
+                const res = await fetch(API_BASE_URL + path, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: body ? JSON.stringify(body) : undefined,
+                    signal: controller.signal
+                });
+                const text = await res.text();
+                if (!res.ok) throw new Error(text || ('Lỗi máy chủ ' + res.status));
+                try { return JSON.parse(text); }
+                catch (e2) { throw new Error('Máy chủ trả dữ liệu không hợp lệ.'); }
+            } catch (err) {
+                if (err.name === 'AbortError') throw new Error('Quá thời gian chờ (120 giây). Vui lòng thử lại.');
+                throw err;
+            } finally { clearTimeout(timer); }
+        }
+
+        /* ---- Goal / ticks storage ---- */
+        function readGoal() {
+            try {
+                const g = JSON.parse(localStorage.getItem(GOAL_KEY) || 'null');
+                if (!g) return null;
+                if (!Array.isArray(g.plan)) return migrateLegacyGoal(g);
+                return g;
+            } catch (e) { return null; }
+        }
+
+        /* Migrate tiến bộ cục bộ cũ sang cấu trúc AI (phases/weeks) */
+        function migrateLegacyGoal(old) {
+            if (!old.plan || !Array.isArray(old.plan.weeks)) return null;
+            const ticks = readTicks();
+            const weeks = old.plan.weeks.map(w => ({
+                weekNumber: w.no || 0,
+                focusTopic: w.phaseName || '',
+                tasks: (w.tasks || []).map(t => (typeof t === 'object' ? t.label : String(t))),
+                startDate: w.start || '',
+                endDate: w.end || ''
+            }));
+            old.plan.weeks.forEach(w => (w.tasks || []).forEach((t, i) => {
+                if (t && typeof t === 'object' && t.done) ticks['p0w' + w.no + 't' + i] = true;
+            }));
+            writeTicks(ticks);
+            const migrated = {
+                targetScore: old.targetScore, examDate: old.examDate,
+                source: 'legacy', daysLeft: null, createdAt: old.createdAt || null,
+                plan: [{ phaseName: 'Lộ trình ôn thi', weeks: weeks }]
+            };
+            localStorage.setItem(GOAL_KEY, JSON.stringify(migrated));
+            return migrated;
+        }
+
+        function readTicks() {
+            try {
+                const t = JSON.parse(localStorage.getItem(TICKS_KEY) || '{}');
+                return (t && typeof t === 'object') ? t : {};
+            } catch (e) { return {}; }
+        }
+        function writeTicks(t) { localStorage.setItem(TICKS_KEY, JSON.stringify(t)); }
+        function taskId(pi, weekNo, ti) { return 'p' + pi + 'w' + weekNo + 't' + ti; }
+
+        function goalStats(goal) {
+            const ticks = readTicks();
+            let all = 0, done = 0;
+            goal.plan.forEach((p, pi) => p.weeks.forEach(w => w.tasks.forEach((_, ti) => {
+                all++;
+                if (ticks[taskId(pi, w.weekNumber, ti)]) done++;
+            })));
+            return { all: all, done: done };
+        }
+
+        function phaseIcon(name) {
+            const n = String(name || '').toLowerCase();
+            if (n.includes('tổng lực') || n.includes('đề')) return 'flag';
+            if (n.includes('chuyên sâu') || n.includes('luyện')) return 'trending-up';
+            if (n.includes('nền') || n.includes('vá') || n.includes('lỗ hổng')) return 'wrench';
+            return 'target';
+        }
+
+        /* --- Modal mở/đóng --- */
+        const modal = document.getElementById('goalModal');
+        function openGoalModal() {
+            const goal = readGoal();
+            const dateIn = document.getElementById('goalDate');
+            const today = startOfDay(new Date());
+            dateIn.min = iso(today);
+            if (goal) {
+                document.getElementById('goalScore').value = goal.targetScore;
+                dateIn.value = goal.examDate;
+            } else {
+                document.getElementById('goalScore').value = 900;
+                const def = new Date(today); def.setDate(def.getDate() + 84);  // mặc định ~ 12 tuần
+                dateIn.value = iso(def);
+            }
+            document.getElementById('goalError').classList.add('hidden');
+            setAiLoading(false);
+            modal.classList.remove('hidden'); modal.classList.add('flex');
+        }
+        function closeGoalModal() { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+
+        ['openGoalBtn', 'openGoalBtnTop'].forEach(id => document.getElementById(id).addEventListener('click', openGoalModal));
+        document.getElementById('closeGoalModal').addEventListener('click', closeGoalModal);
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeGoalModal(); });
+        document.addEventListener('click', (e) => {
+            const g = e.target.closest('[data-open-goal]');
+            if (g) openGoalModal();
+        });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeGoalModal(); });
+
+        /* ---- Trạng thái nút lưu (loading) ---- */
+        let __saveLabel = 'Lưu mục tiêu';
+        function setAiLoading(loading) {
+            const btn = document.getElementById('saveGoalBtn');
+            const spinner = document.getElementById('saveSpinner');
+            const label = document.getElementById('saveGoalLabel');
+            const load = document.getElementById('goalLoading');
+            if (loading) {
+                if (btn) btn.disabled = true;
+                if (label) { __saveLabel = label.textContent || __saveLabel; label.textContent = 'Đang tạo lộ trình...'; }
+                if (spinner) spinner.classList.remove('hidden');
+                if (load) load.classList.remove('hidden');
+            } else {
+                if (btn) btn.disabled = false;
+                if (label) label.textContent = __saveLabel;
+                if (spinner) spinner.classList.add('hidden');
+                if (load) load.classList.add('hidden');
+            }
+        }
+
+        /* ---- Bấm "Lưu mục tiêu" → POST /api/roadmap/generate ---- */
+        async function generateAiRoadmap() {
+            const errBox = document.getElementById('goalError');
+            const score = parseInt(document.getElementById('goalScore').value, 10);
+            const dateVal = document.getElementById('goalDate').value;
+
+            if (!score || score < 200 || score > 1200) {
+                errBox.textContent = 'Điểm mục tiêu phải nằm trong khoảng 200 – 1200.';
+                errBox.classList.remove('hidden'); return;
+            }
+            if (!dateVal) { errBox.textContent = 'Vui lòng chọn ngày thi dự kiến.'; errBox.classList.remove('hidden'); return; }
+            if (parseISO(dateVal) < startOfDay(new Date())) {
+                errBox.textContent = 'Ngày thi phải ở sau ngày hôm nay.'; errBox.classList.remove('hidden'); return;
+            }
+
+            const username = (me && (me.Username || me.username)) ? (me.Username || me.username) : null;
+            setAiLoading(true);
+            try {
+                const data = await apiSend('/Roadmap/generate', 'POST', {
+                    targetScore: score, examDate: dateVal, username: username
+                });
+
+                if (!data || !Array.isArray(data.Phases) || !data.Phases.length) {
+                    throw new Error('Máy chủ trả về kế hoạch rỗng, vui lòng thử lại.');
+                }
+
+                writeTicks({});  // lộ trình mới — đặt lại trạng thái nhiệm vụ
+                const goal = {
+                    targetScore: data.TargetScore || score,
+                    examDate: data.ExamDate || dateVal,
+                    source: data.Source === 'ai' ? 'ai' : 'fallback',
+                    daysLeft: data.DaysLeft || null,
+                    createdAt: iso(new Date()),
+                    plan: data.Phases
+                };
+                localStorage.setItem(GOAL_KEY, JSON.stringify(goal));
+                closeGoalModal();
+                renderGoal();
+                toast(data.Message || ('Đã tạo lộ trình ' + data.Phases.reduce((a, p) => a + p.weeks.length, 0) + ' tuần.'));
+            } catch (e1) {
+                // Backend/AI không gọi được → không để người dùng kẹt: dựng lộ trình Offline cùng cấu trúc
+                writeTicks({});
+                const goal = {
+                    targetScore: score, examDate: dateVal, source: 'offline', daysLeft: null,
+                    createdAt: iso(new Date()), plan: buildOfflinePlan(dateVal)
+                };
+                localStorage.setItem(GOAL_KEY, JSON.stringify(goal));
+                closeGoalModal();
+                renderGoal();
+                toast('Không kết nối được máy chủ (' + (e1.message || 'lỗi mạng') + ') — đã dựng lộ trình tạm thời.');
+            } finally {
+                setAiLoading(false);
+            }
+        }
+        document.getElementById('saveGoalBtn').addEventListener('click', generateAiRoadmap);
+
+        /* ---- Lấy lộ trình AI đã lưu trên server (xem từ máy khác) ---- */
+        let __loadingSaved = false;
+        async function maybeLoadSavedRoadmap() {
+            if (__loadingSaved || readGoal()) return;
+            const uname = (me && (me.Username || me.username)) || null;
+            if (!uname) return;
+            __loadingSaved = true;
+            try {
+                const data = await apiSend('/Roadmap/latest?username=' + encodeURIComponent(uname), 'GET', null);
+                const r = data && data.Roadmap;
+                if (r && Array.isArray(r.Plan) && r.Plan.length) {
+                    const goal = {
+                        targetScore: r.TargetScore, examDate: r.ExamDate,
+                        source: r.Source === 'ai' ? 'ai' : 'fallback',
+                        daysLeft: null, createdAt: r.CreatedAt || null, plan: r.Plan
+                    };
+                    localStorage.setItem(GOAL_KEY, JSON.stringify(goal));
+                    renderGoal();
+                    toast('Đã đồng bộ lộ trình đã lưu từ máy chủ.');
+                }
+            } catch (e) { /* server chưa chạy — im lặng, dùng local */ }
+            __loadingSaved = false;
+        }
+
+        function readGoal() {
+            try { return JSON.parse(localStorage.getItem(GOAL_KEY) || 'null'); } catch (e) { return null; }
+        }
+
+        /* ---- Render roadmap dạng accordion (gọn, không tràn layout) ---- */
+        function renderGoal() {
+            const goal = readGoal();
+            const empty = document.getElementById('goalEmpty');
+            const content = document.getElementById('goalContent');
+            if (!goal || !goal.plan || !goal.plan.length) {
+                empty.classList.remove('hidden'); content.classList.add('hidden'); return;
+            }
+            empty.classList.add('hidden'); content.classList.remove('hidden');
+
+            document.getElementById('gTarget').textContent = goal.targetScore;
+            document.getElementById('gExamDate').textContent = fmtLong(parseISO(goal.examDate));
+
+            let daysLeft = Math.round((parseISO(goal.examDate) - startOfDay(new Date())) / 86400000);
+            daysLeft = Math.max(0, daysLeft);
+            const weeksLeft = Math.ceil(daysLeft / 7);
+            document.getElementById('gTimeLeft').textContent = daysLeft === 0 ? 'Ngày thi hôm nay' :
+                weeksLeft + ' tuần · ' + daysLeft + ' ngày';
+
+            try {
+                const scores = JSON.parse(localStorage.getItem('otdgnl_scores') || '[]');
+                const last = Array.isArray(scores) && scores.length ? scores[0] : null;
+                document.getElementById('gLastScore').textContent = last ? last.pct + '%' : 'Chưa có';
+            } catch (e) { document.getElementById('gLastScore').textContent = '—'; }
+
+            const badge = document.getElementById('gSourceBadge');
+            if (badge) {
+                const names = { ai: 'Tự động', fallback: 'Mặc định', offline: 'Tạm thời', legacy: 'Cơ bản' };
+                badge.textContent = names[goal.source] || 'Cơ bản';
+                badge.classList.remove('hidden');
+            }
+
+            const todayISO = iso(startOfDay(new Date()));
+            const ticks = readTicks();
+            document.getElementById('planList').innerHTML = goal.plan.map((phase, pi) => {
+                const open = openPhases.has(pi);
+                let pAll = 0, pDone = 0;
+                phase.weeks.forEach(w => w.tasks.forEach((_, ti) => {
+                    pAll++;
+                    if (ticks[taskId(pi, w.weekNumber, ti)]) pDone++;
+                }));
+                const first = phase.weeks[0] || {};
+                const last = phase.weeks[phase.weeks.length - 1] || {};
+                const range = first.startDate && last.endDate
+                    ? fmtShort(parseISO(first.startDate)) + ' → ' + fmtShort(parseISO(last.endDate))
+                    : phase.weeks.length + ' tuần';
+
+                return `
+                <div class="rounded-xl border border-slate-200 overflow-hidden">
+                    <button type="button" data-phase-toggle="${pi}"
+                            class="w-full flex items-center gap-3 px-4 sm:px-5 py-3.5 bg-white hover:bg-slate-50 transition text-left">
+                        <span class="text-[#656d76] inline-flex">${icon(phaseIcon(phase.phaseName), 'w-4 h-4')}</span>
+                        <span class="flex-1 min-w-0">
+                            <span class="block text-sm font-semibold text-slate-900 truncate">${esc(phase.phaseName)}</span>
+                            <span class="block text-xs text-slate-500 mt-0.5" data-phase-count="${pi}">${range} · ${pDone}/${pAll} nhiệm vụ</span>
+                        </span>
+                        <span class="text-slate-400 inline-flex transition-transform ${open ? '' : '-rotate-90'}" data-phase-chevron="${pi}">${icon('chevron-down', 'w-4 h-4')}</span>
+                    </button>
+                    <div data-phase-body="${pi}" class="border-t border-slate-100 bg-slate-50/50 p-3 sm:p-4 space-y-3 ${open ? '' : 'hidden'}">
+                        ${phase.weeks.map(week => `
+                        <div class="rounded-xl border ${isCurrentWeek(week, todayISO) ? 'border-brand-200 ring-1 ring-brand-100' : 'border-slate-200'} bg-white p-4">
+                            <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 mb-2">
+                                <span class="w-7 h-7 rounded-lg border text-xs flex items-center justify-center font-semibold shrink-0 ${allWeekDone(week, ticks, pi) ? 'bg-slate-800 border-slate-800 text-white' : 'bg-white border-slate-200 text-slate-600'}">${allWeekDone(week, ticks, pi) ? '✓' : week.weekNumber}</span>
+                                <p class="text-sm font-semibold text-slate-900">Tuần ${week.weekNumber} ${isCurrentWeek(week, todayISO) ? '<span class="ml-1 px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-slate-900 text-white align-middle">TUẦN NÀY</span>' : ''}</p>
+                                ${week.startDate ? `<span class="text-xs text-slate-500">${fmtShort(parseISO(week.startDate))} → ${fmtShort(parseISO(week.endDate))}</span>` : ''}
+                                <span class="ml-auto text-xs font-medium text-slate-500" data-week-count="${pi}-${week.weekNumber}">${weekDoneCount(week, ticks, pi)}/${week.tasks.length} xong</span>
+                            </div>
+                            ${week.focusTopic ? `<p class="text-xs text-slate-500 mb-2"><span class="font-semibold text-slate-600">Trọng tâm:</span> ${esc(week.focusTopic)}</p>` : ''}
+                            <ul class="space-y-0.5">
+                                ${week.tasks.map((task, ti) => `
+                                <li>
+                                    <label class="flex items-start gap-3 px-2 py-1.5 -mx-2 rounded-lg hover:bg-slate-50 cursor-pointer transition">
+                                        <input type="checkbox" class="plan-check mt-0.5 w-4 h-4 accent-brand-600" data-task="${taskId(pi, week.weekNumber, ti)}" ${ticks[taskId(pi, week.weekNumber, ti)] ? 'checked' : ''}>
+                                        <span class="text-sm font-medium text-slate-600 leading-snug">${esc(task)}</span>
+                                    </label>
+                                </li>`).join('')}
+                            </ul>
+                        </div>`).join('')}
+                    </div>
+                </div>`;
+            }).join('');
+
+            refreshRoadmapCounters(goal);
+        }
+
+        function weekDoneCount(week, ticks, pi) {
+            return week.tasks.filter((_, ti) => ticks[taskId(pi, week.weekNumber, ti)]).length;
+        }
+        function allWeekDone(week, ticks, pi) {
+            return week.tasks.length > 0 && weekDoneCount(week, ticks, pi) === week.tasks.length;
+        }
+        function isCurrentWeek(week, todayISO) {
+            return !!(week.startDate && week.endDate && todayISO >= week.startDate && todayISO <= week.endDate);
+        }
+
+        /* Mở/đóng accordion — chỉ toggle DOM, không rebuild (giữ vị trí cuộn) */
+        document.getElementById('planList').addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-phase-toggle]');
+            if (!btn) return;
+            const pi = btn.getAttribute('data-phase-toggle');
+            const body = document.querySelector('[data-phase-body="' + pi + '"]');
+            const chev = document.querySelector('[data-phase-chevron="' + pi + '"]');
+            if (!body) return;
+            const willOpen = body.classList.contains('hidden');
+            body.classList.toggle('hidden', !willOpen);
+            if (chev) chev.classList.toggle('-rotate-90', !willOpen);
+            if (willOpen) openPhases.add(Number(pi)); else openPhases.delete(Number(pi));
+        });
+
+        /* Tick nhiệm vụ → lưu ticks + cập nhật đếm cục bộ + thanh tiến độ */
+        document.getElementById('planList').addEventListener('change', (e) => {
+            const box = e.target.closest('input[data-task]');
+            if (!box) return;
+            const goal = readGoal();
+            if (!goal) return;
+            const tid = box.getAttribute('data-task');
+            const ticks = readTicks();
+            if (box.checked) ticks[tid] = true; else delete ticks[tid];
+            writeTicks(ticks);
+            refreshRoadmapCounters(goal);
+            const s = goalStats(goal);
+            if (s.all > 0 && s.done === s.all) toast('Hoàn thành toàn bộ lộ trình — chúc may mắn ngày thi!');
+        });
+
+        function refreshRoadmapCounters(goal) {
+            const ticks = readTicks();
+            goal.plan.forEach((phase, pi) => {
+                let pAll = 0, pDone = 0;
+                phase.weeks.forEach(week => {
+                    const done = weekDoneCount(week, ticks, pi);
+                    pAll += week.tasks.length; pDone += done;
+                    const wc = document.querySelector('[data-week-count="' + pi + '-' + week.weekNumber + '"]');
+                    if (wc) wc.textContent = done + '/' + week.tasks.length + ' xong';
+                });
+                const pc = document.querySelector('[data-phase-count="' + pi + '"]');
+                if (pc) {
+                    const first = phase.weeks[0] || {};
+                    const last = phase.weeks[phase.weeks.length - 1] || {};
+                    const range = first.startDate && last.endDate
+                        ? fmtShort(parseISO(first.startDate)) + ' → ' + fmtShort(parseISO(last.endDate)) + ' · ' : '';
+                    pc.textContent = range + pDone + '/' + pAll + ' nhiệm vụ';
+                }
+            });
+            const s = goalStats(goal);
+            const pct = s.all ? Math.round(s.done / s.all * 100) : 0;
+            document.getElementById('gProgressText').textContent = s.done + '/' + s.all + ' nhiệm vụ · ' + pct + '%';
+            document.getElementById('gProgressBar').style.width = pct + '%';
+        }
+
+        /* =========================================================
+           4) Toast + khởi động
+        ========================================================= */
+        function toast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toastText').textContent = msg;
+            t.classList.remove('hidden'); t.classList.add('flex');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 3200);
+        }
+
+        renderHeatmap();           // heatmap + tab chọn năm (biểu đồ rèn luyện kỷ luật)
+        renderGoal();
+        maybeLoadSavedRoadmap();   // kéo lộ trình AI đã lưu trên server (nếu chưa có local)
+
+        // Vào trang với #muc-tieu: cuộn tới & mở modal nếu chưa có mục tiêu
+        if (window.location.hash === '#muc-tieu') {
+            document.getElementById('muc-tieu').scrollIntoView({ behavior: 'smooth' });
+            if (!readGoal()) setTimeout(openGoalModal, 400);
+        }
+    </script>
+</body>
+</html>

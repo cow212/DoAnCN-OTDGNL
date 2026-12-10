@@ -51,9 +51,8 @@
                 </nav>
             </div>
 
-            <a href="login.html" class="inline-flex items-center px-4 py-2 rounded-lg text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 shadow-sm transition">
-                Đăng nhập
-            </a>
+            <!-- Hệ thống tài khoản thu gọn: avatar → dropdown (Trang cá nhân / Cài đặt / Đăng xuất) -->
+            <div id="authArea" class="relative flex items-center"></div>
         </div>
     </header>
 
@@ -69,12 +68,17 @@
             <p class="text-slate-600 text-base sm:text-lg max-w-2xl mx-auto mb-8">
                 Quản lý lộ trình học tập cá nhân hóa, theo dõi tiến độ từng kỹ năng và nhận phân tích điểm mạnh, điểm yếu để cải thiện kết quả thi nhanh chóng.
             </p>
-            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
-                <a href="register.html" class="w-full sm:w-auto px-7 py-3 rounded-xl text-white font-bold bg-brand-600 hover:bg-brand-700 shadow-md transition">
+            <div id="heroCtas" class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <!-- Chỉ hiện khi CHƯA đăng nhập -->
+                <a data-guest-only href="register.html" class="w-full sm:w-auto px-7 py-3 rounded-xl text-white font-bold bg-brand-600 hover:bg-brand-700 shadow-md transition">
                     Đăng ký tài khoản miễn phí
                 </a>
-                <a href="login.html" class="w-full sm:w-auto px-7 py-3 rounded-xl font-bold text-brand-600 border border-brand-200 bg-white hover:bg-brand-50 transition">
+                <a data-guest-only href="login.html" class="w-full sm:w-auto px-7 py-3 rounded-xl font-bold text-brand-600 border border-brand-200 bg-white hover:bg-brand-50 transition">
                     Đăng nhập
+                </a>
+                <!-- Chỉ hiện khi ĐÃ đăng nhập (thay cho 2 nút đăng nhập/đăng ký) -->
+                <a data-authed-only href="kho-de-thi.html" class="hidden w-full sm:w-auto px-7 py-3 rounded-xl text-white font-bold bg-brand-600 hover:bg-brand-700 shadow-md transition">
+                    Tiếp tục ôn thi
                 </a>
             </div>
         </section>
@@ -191,6 +195,8 @@
             © 2026 Hệ thống ôn thi ĐGNL. All rights reserved.
         </footer>
     </main>
+<script src="stroke-icons.js"></script>
+<script src="auth-nav.js"></script>
 <script>
 document.querySelectorAll('[data-require-auth]').forEach(function(el){
   el.addEventListener('click', function(e){
@@ -202,10 +208,16 @@ document.querySelectorAll('[data-require-auth]').forEach(function(el){
 });
 </script>
 <script>
-const _u = JSON.parse(localStorage.getItem('user') || 'null');
+const _u = (() => { try { return JSON.parse(localStorage.getItem('user') || 'null'); } catch (e) { return null; } })();
 if (_u && String(_u.Role || '').toLowerCase() === 'admin') {
     const _a = document.getElementById('adminLink');
     if (_a) _a.classList.remove('hidden');
+}
+/* Hero CTA: khách chưa đăng nhập → Đăng nhập / Đăng ký;
+   đã đăng nhập xong → ẨN 2 nút đó, chỉ còn nút "Tiếp tục ôn thi" */
+if (_u) {
+    document.querySelectorAll('[data-guest-only]').forEach(function (el) { el.classList.add('hidden'); });
+    document.querySelectorAll('[data-authed-only]').forEach(function (el) { el.classList.remove('hidden'); });
 }
 </script>
 </body>

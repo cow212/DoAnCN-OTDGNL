@@ -4,6 +4,7 @@ import warnings
 
 import pyodbc
 from contextlib import contextmanager
+from pathlib import Path
 
 warnings.filterwarnings(
     "ignore", message="The 'validation_alias' attribute", category=UserWarning
@@ -12,7 +13,8 @@ warnings.filterwarnings(
 try:
     from dotenv import load_dotenv
 
-    load_dotenv()
+    # Nạp .env theo đường dẫn tuyệt đối (back-end-python/.env) — không phụ thuộc CWD
+    load_dotenv(Path(__file__).resolve().parents[2] / ".env", override=False)
 except ImportError:
     pass
 
