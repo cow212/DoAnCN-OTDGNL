@@ -5,88 +5,157 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Làm Đề Thi - Ôn Thi ĐGNL</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../js/tailwind-config.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui'] },
-                    colors: { brand: { 50: '#fef2f2', 100: '#fee2e2', 500: '#ef4444', 600: '#dc2626', 700: '#b91c1c' } }
-                }
-            }
-        }
-    </script>
-    <style>
-        body { font-family: 'Inter', sans-serif; }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/theme.css">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23dc2626'/%3E%3Cpath fill='%23fff' d='M12 4l7 4.700-7 4.700-7-4.700zm0 6.700l7 4.300-7 4.700-7-4.300z'/%3E%3C/svg%3E">
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased min-h-screen">
+<body data-page="kho" data-no-consult class="bg-[#f6f7f8] antialiased min-h-screen flex flex-col">
+    <div id="siteHeader"></div>
 
-    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur border-b border-slate-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-                <a href="index.html" class="flex items-center gap-2 font-black text-xl text-brand-700">
-                    <span class="inline-flex w-8 h-8 items-center justify-center rounded-lg bg-brand-600 text-white">
-                        <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M12 2l9 6-9 6-9-6 9-6zm0 8.5l9 5.5-9 6-9-5.5 9-5.5z"/></svg>
-                    </span>
-                    Ôn Thi ĐGNL
-                </a>
-                <nav class="hidden md:flex items-center gap-1 text-sm font-medium">
-                    <a href="kho-de-thi.html" class="px-3 py-2 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">Kho đề thi</a>
-                </nav>
-            </div>
-            <div class="flex items-center gap-3">
-                <button id="backBtn" type="button" class="hidden sm:inline-flex px-3 py-2 rounded-lg text-sm font-bold text-slate-500 hover:text-brand-600 hover:bg-brand-50 transition">← Quay lại</button>
-                <!-- Hệ thống tài khoản thu gọn (dùng chung auth-nav.js) -->
-                <div id="authArea" class="relative flex items-center"></div>
+    <!-- Tiến độ trên điện thoại -->
+    <div id="mobileProgress" class="lg:hidden sticky top-[72px] z-40 bg-white border-b border-brand-100 px-4 py-2 text-sm font-medium flex items-center gap-3">
+        <span class="progressText shrink-0">0/0 câu</span>
+        <div class="flex-1 h-2 rounded-full bg-brand-100 overflow-hidden"><div class="progressBar h-full bg-brand-600 transition-all" style="width:0"></div></div>
+        <span class="timerText hidden shrink-0 font-semibold tabular-nums text-brand-600"></span>
+    </div>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="flex items-center justify-between gap-3 mb-6">
+            <nav class="text-sm text-slate-500 min-w-0 truncate" aria-label="Đường dẫn">
+                <a href="index.html" class="hover:text-brand-600">Trang chủ</a> <span class="mx-1">›</span>
+                <a href="kho-de-thi.html" class="hover:text-brand-600">Kho đề thi</a> <span class="mx-1">›</span>
+                <span id="crumbExam" class="text-brand-600 font-medium">Làm bài</span>
+            </nav>
+            <button id="backBtn" type="button" class="shrink-0 px-4 py-2 rounded-full text-sm font-semibold text-brand-600 border border-brand-300 bg-white hover:bg-brand-50 transition">← Quay lại</button>
+        </div>
+
+        <div class="exam-strip">
+            <img id="examImg" src="../assets/img/sv-lam-bai-trong-lop.jpg" alt="">
+            <div class="min-w-0">
+                <p id="examKicker" class="text-xs font-semibold text-brand-600">Đang tải bộ đề</p>
+                <p id="examHeading" class="text-lg font-semibold truncate">Bộ đề</p>
+                <p id="examHint" class="text-xs text-slate-500">Trả lời từng câu rồi bấm Nộp bài.</p>
             </div>
         </div>
-    </header>
 
-    <main class="pt-20 pb-12 px-4">
-        <div class="max-w-4xl mx-auto space-y-6">
-            <section id="examSection" class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+        <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] gap-6 items-start">
+            <section id="examSection" class="min-w-0 space-y-6">
+                <!-- Kết quả -->
+                <div id="resultBox" class="hidden card p-5 sm:p-6">
+                    <div class="cheer">
+                        <img id="cheerImg" src="../assets/img/sv-tung-mu-tot-nghiep.jpg" alt="">
+                        <div><p id="cheerTitle" class="text-xl font-semibold text-brand-700"></p><p id="cheerText" class="text-sm text-slate-600 mt-1"></p></div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row items-center gap-6 mb-6">
+                        <div id="scoreRing" class="score-ring shrink-0"><div><span id="scoreText" class="text-2xl font-semibold text-brand-600"></span></div></div>
+                        <div class="text-center sm:text-left">
+                            <h3 class="text-xl font-semibold mb-1">Kết quả</h3>
+                            <p id="resultSummary" class="text-slate-700 font-semibold"></p>
+                            <p id="pointSummary" class="text-sm text-slate-600"></p>
+                            <div class="flex flex-wrap justify-center sm:justify-start gap-2 mt-3 text-xs font-semibold">
+                                <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700">Đúng: <span id="countCorrect"></span></span>
+                                <span class="px-3 py-1 rounded-full bg-red-50 text-red-700">Sai: <span id="countWrong"></span></span>
+                                <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-600">Bỏ trống: <span id="countBlank"></span></span>
+                                <span id="pendingChip" class="hidden px-3 py-1 rounded-full bg-brand-50 text-brand-700">Chờ chấm: <span id="countPending"></span></span>
+                            </div>
+                            <button id="retryBtn" type="button" class="mt-4 px-5 py-2 rounded-full text-sm font-semibold text-brand-600 border border-brand-300 hover:bg-brand-50 transition">Làm lại bộ đề</button>
+                            <a id="historyLink" href="lich-su.html" class="hidden mt-4 ml-2 inline-block px-5 py-2 rounded-full text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 transition">Xem lịch sử &amp; thống kê</a>
+                        </div>
+                    </div>
+                    <div id="aiPanel" class="hidden mb-4"></div>
+                    <div id="resultDetails" class="space-y-3"></div>
+                </div>
+
                 <div id="questionContainer" class="space-y-4">
                     <p class="text-slate-500">Đang tải danh sách câu hỏi từ cơ sở dữ liệu...</p>
                 </div>
 
-                <div class="mt-6 flex items-center gap-3">
-                    <button id="submitExamBtn" type="button" class="px-5 py-3 rounded-xl text-white font-bold bg-brand-600 hover:bg-brand-700 shadow-md transition">Nộp bài</button>
+                <div class="flex items-center gap-3">
+                    <button id="submitExamBtn" type="button" class="px-8 py-3 rounded-full text-white font-semibold bg-brand-600 hover:bg-brand-700 shadow-md transition">Nộp bài</button>
                     <span id="submitMsg" class="text-sm text-slate-500"></span>
                 </div>
-
-                <div id="resultBox" class="hidden mt-6 bg-slate-50 rounded-2xl p-5 border border-slate-100">
-                    <h3 class="text-lg font-black mb-2">Kết quả</h3>
-                    <p id="resultSummary" class="text-slate-700 font-semibold"></p>
-                    <div id="resultDetails" class="mt-3 space-y-2"></div>
-                </div>
+                <p id="reviewSummary" class="hidden text-sm font-medium text-slate-700"></p>
             </section>
+
+            <!-- Bảng số câu -->
+            <aside class="card p-5 lg:sticky lg:top-24 order-first lg:order-none">
+                <h2 id="examTitle" class="font-bold break-words"></h2>
+                <p id="examSubject" class="text-sm text-slate-500 mb-3"></p>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <span id="modeBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-700"></span>
+                    <span id="timerBox" class="hidden text-sm font-semibold" aria-live="polite">Còn lại <span class="timerText tabular-nums text-brand-600"></span></span>
+                </div>
+                <div class="hidden lg:block">
+                    <div class="flex justify-between text-sm font-medium mb-1"><span>Đã làm</span><span class="progressText">0/0 câu</span></div>
+                    <div class="h-2 rounded-full bg-brand-100 overflow-hidden mb-4"><div class="progressBar h-full bg-brand-600 transition-all" style="width:0"></div></div>
+                </div>
+                <div id="questionDots" class="flex flex-wrap gap-2"></div>
+            </aside>
         </div>
     </main>
 
+    <!-- Xác nhận khi còn câu chưa làm -->
+    <div id="confirmBlank" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+        <div class="w-full max-w-sm bg-white rounded-2xl shadow-2xl p-6 text-center">
+            <h3 class="text-lg font-semibold mb-2">Còn câu chưa làm</h3>
+            <p class="text-sm text-slate-600 mb-5">Bạn còn <b id="blankCount"></b> câu chưa trả lời. Bạn vẫn muốn nộp bài?</p>
+            <div class="flex gap-3">
+                <button id="blankCancel" type="button" class="flex-1 py-2.5 rounded-full border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50 transition">Làm tiếp</button>
+                <button id="blankOk" type="button" class="flex-1 py-2.5 rounded-full text-white font-semibold bg-brand-600 hover:bg-brand-700 transition">Vẫn nộp</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="siteFooter"></div>
+    <script src="../js/layout.js"></script>
+    <script src="../js/ket-qua.js"></script>
     <script>
-        if (!localStorage.getItem('user')) { window.location.href = 'login.html'; }
-        const API_BASE_URL = "http://localhost:8000/api";
-
-        const userStr = localStorage.getItem('user');
-        let currentUser = null;
-        try { currentUser = JSON.parse(userStr); } catch (e) { currentUser = null; }
-        // không còn greeting "Xin chào ..." trên giao diện
-
+        const params = new URLSearchParams(window.location.search);
+        // Thi thử của khách: không cần tài khoản, mã lượt thi do trang kỳ thi xin từ máy chủ.
+        const isGuest = params.get('khach') === '1';
+        let trial = null;
+        try { trial = JSON.parse(sessionStorage.getItem('trial') || 'null'); } catch (e) { trial = null; }
+        if (isGuest) {
+            if (!trial || trial.examCode !== params.get('examCode')) window.location.replace('ky-thi.html#thi-thu');
+        } else if (!localStorage.getItem('user')) { window.location.href = 'login.html'; }
         let allQuestions = [];
+        const escapeHtml = OT.esc;
 
-        function escapeHtml(text) {
-            return String(text).replace(/[&<>"']/g, function (ch) {
-                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
-            });
-        }
+        // Mã lượt thi do máy chủ cấp khi bắt đầu thi thử; máy chủ giữ giờ bắt đầu và hạn nộp.
+        let sessionId = null;
 
         async function fetchQuestions() {
-            const res = await fetch(`${API_BASE_URL}/Questions`);
-            if (!res.ok) throw new Error("Không thể tải câu hỏi từ cơ sở dữ liệu.");
-            return await res.json();
+            // API trả đề không kèm đáp án; đáp án và lời giải chỉ có trong kết quả chấm sau khi nộp.
+            // Có mã đề thì chỉ tải câu của bộ đề đó.
+            try { return await OT.api('/Questions' + (selectedExamCode ? '?examCode=' + encodeURIComponent(selectedExamCode) : '')); }
+            catch (err) { throw new Error("Không thể tải câu hỏi từ cơ sở dữ liệu."); }
+        }
+
+        const KEYS = ['A', 'B', 'C', 'D'];
+        const typeOf = q => q.QuestionType || 'TN';
+
+        function answerInput(q) {
+            if (typeOf(q) === 'DS') {
+                return `<div class="space-y-2">${KEYS.map((k, i) => `
+                    <div class="ds-row bg-white"><span class="text-sm">${'abcd'[i]}) ${escapeHtml(q['Option' + k] || '')}</span>
+                        <span class="flex gap-2" role="radiogroup" aria-label="Ý ${'abcd'[i]}">${[['D', 'Đúng'], ['S', 'Sai']].map(([v, t]) =>
+                            `<label class="ds-pick"><input type="radio" name="q_${q.Id}_${i}" value="${v}">${t}</label>`).join('')}</span>
+                    </div>`).join('')}</div>`;
+            }
+            if (typeOf(q) === 'NG') {
+                return `<label class="block text-sm font-semibold">Đáp số của bạn<input type="text" name="q_${q.Id}" maxlength="50" autocomplete="off" class="field mt-1 max-w-xs font-normal" placeholder="Ví dụ: 12 hoặc 0,17"></label>`;
+            }
+            if (typeOf(q) === 'TL') {
+                return `<label class="block text-sm font-semibold">Bài làm của bạn<textarea name="q_${q.Id}" rows="7" maxlength="5000" class="field mt-1 font-normal" placeholder="Trình bày lời giải..."></textarea></label>`;
+            }
+            return `<div class="space-y-2">${KEYS.map(key => `
+                <label class="option-row flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-brand-300 cursor-pointer transition">
+                    <input type="radio" name="q_${q.Id}" value="${key}" class="accent-brand-600 shrink-0">
+                    <span class="text-sm sm:text-base text-slate-700">${key}. ${escapeHtml(q['Option' + key] || '')}</span>
+                </label>`).join('')}</div>`;
         }
 
         function renderQuestions(questions) {
@@ -95,86 +164,219 @@
                 container.innerHTML = '<p class="text-slate-500">Chưa có câu hỏi trong hệ thống.</p>';
                 return;
             }
+            const mixed = questions.some(q => typeOf(q) !== 'TN');
             container.innerHTML = questions.map((q, index) => `
-                <div class="rounded-2xl border border-slate-100 bg-slate-50 p-5">
-                    <p class="font-bold text-slate-800 mb-3">Câu ${index + 1}: ${escapeHtml(q.Content || '')}</p>
-                    <div class="space-y-2">
-                        ${['A','B','C','D'].map(key => `
-                            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-brand-300 cursor-pointer transition">
-                                <input type="radio" name="q_${q.Id}" value="${key}" class="accent-brand-600">
-                                <span class="font-medium text-slate-700">${key}. ${escapeHtml(q['Option' + key] || '')}</span>
-                            </label>
-                        `).join('')}
-                    </div>
+                <div id="cau-${index + 1}" class="card p-5" data-qid="${q.Id}">
+                    ${mixed ? `<p class="mb-2"><span class="type-chip">${OT.QUESTION_TYPES[typeOf(q)]}</span> <span class="text-xs text-slate-500">${OT.num(q.Points || 1)} điểm</span></p>` : ''}
+                    <p class="font-semibold text-slate-800 mb-3 pre-line">Câu ${index + 1}: ${escapeHtml(q.Content || '')}</p>
+                    ${OT.imageHtml(q.ImageUrl, 'max-h-72')}
+                    ${answerInput(q)}
+                    ${reviewMode && typeOf(q) !== 'TN' ? '<button type="button" data-check class="mt-3 px-5 py-2 rounded-full text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700">Kiểm tra câu này</button>' : ''}
                 </div>
             `).join('');
+
+            document.getElementById('questionDots').innerHTML = questions.map((q, index) =>
+                `<button type="button" data-jump="${index + 1}" class="q-dot" aria-label="Tới câu ${index + 1}">${index + 1}</button>`).join('');
+            document.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => {
+                const n = b.getAttribute('data-jump');
+                (document.getElementById('kq-' + n) || document.getElementById('cau-' + n)).scrollIntoView({ block: 'start' });
+            }));
+            container.addEventListener('change', updateProgress);
+            container.addEventListener('input', updateProgress);
+            container.addEventListener('change', saveDraft);
+            container.addEventListener('input', saveDraft);
+            if (reviewMode) {
+                container.addEventListener('change', e => {
+                    const q = questionOf(e.target);
+                    if (q && typeOf(q) === 'TN') checkNow(q, e.target.closest('.card'));
+                });
+                container.querySelectorAll('[data-check]').forEach(b => b.addEventListener('click', () => {
+                    const box = b.closest('.card');
+                    checkNow(questionOf(b), box);
+                }));
+            }
+            updateProgress();
         }
 
-        document.getElementById('submitExamBtn').addEventListener('click', async () => {
+        function questionOf(el) {
+            const box = el.closest('[data-qid]');
+            return box && allQuestions.find(q => q.Id === Number(box.dataset.qid));
+        }
+
+        // ----- Chế độ ôn tập: chấm ngay từng câu, hiện đáp án đúng và lời giải -----
+        const reviewMode = params.get('mode') === 'on-tap' && !isGuest;
+        const reviewed = {};
+        async function checkNow(q, box) {
+            const lock = on => box.querySelectorAll('input, textarea, [data-check]').forEach(x => x.disabled = on);
+            const body = answerOf(q);
+            lock(true);
+            try {
+                const r = await OT.api('/Exam/check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+                reviewed[q.Id] = r.IsCorrect;
+                const type = typeOf(q);
+                let verdict;
+                if (type === 'TN') {
+                    box.querySelectorAll('label.option-row').forEach(l => {
+                        const v = l.querySelector('input').value;
+                        if (v === r.CorrectAnswer) l.classList.add('!border-emerald-400', '!bg-emerald-50');
+                        else if (v === body.selectedAnswer) l.classList.add('!border-red-300', '!bg-red-50');
+                    });
+                    verdict = r.IsCorrect ? 'Chính xác!' : 'Chưa đúng. Đáp án đúng: ' + r.CorrectAnswer;
+                } else if (type === 'DS') {
+                    verdict = r.Feedback + ' Đáp án: ' + [...r.CorrectAnswer].map((c, i) => 'abcd'[i] + ') ' + (c === 'D' ? 'Đúng' : 'Sai')).join(', ');
+                } else if (type === 'NG') {
+                    verdict = r.IsCorrect ? 'Chính xác!' : 'Chưa đúng. Đáp án đúng: ' + String(r.CorrectAnswer).split(';').join(' / ');
+                } else {
+                    verdict = r.Feedback;
+                }
+                const color = type === 'TL' ? 'bg-brand-50 text-brand-800' : r.IsCorrect ? 'bg-emerald-50 text-emerald-800' : 'bg-red-50 text-red-800';
+                box.insertAdjacentHTML('beforeend', `<div class="mt-3 rounded-xl p-3 text-sm ${color}">
+                    <b class="pre-line">${escapeHtml(verdict)}</b>
+                    ${r.Explanation ? `<p class="mt-1 text-slate-700 pre-line">${type === 'TL' ? '<b>Lời giải tham khảo:</b> ' : ''}${escapeHtml(r.Explanation)}</p>` : ''}</div>`);
+                const i = allQuestions.indexOf(q);
+                const dot = document.querySelectorAll('.q-dot')[i];
+                if (dot && type !== 'TL') { dot.classList.remove('is-done'); dot.classList.add(r.IsCorrect ? 'is-correct' : 'is-wrong'); }
+                const graded = allQuestions.filter(x => x.Id in reviewed && typeOf(x) !== 'TL');
+                const ok = graded.filter(x => reviewed[x.Id]).length;
+                const sum = document.getElementById('reviewSummary');
+                sum.classList.remove('hidden');
+                sum.textContent = `Ôn tập: đúng ${ok}/${graded.length} câu đã làm (còn ${allQuestions.length - Object.keys(reviewed).length} câu). Chế độ ôn tập không tính điểm vào lịch sử; muốn tính điểm hãy chọn Thi thử.`;
+            } catch (err) {
+                lock(false);
+                if (typeOf(q) === 'TN') box.querySelectorAll('input').forEach(x => x.checked = false);
+                alert(err.message || 'Không kiểm tra được đáp án.');
+            }
+        }
+
+        // ----- Chế độ thi thử: đếm ngược theo số giây còn lại do MÁY CHỦ trả về, hết giờ tự nộp -----
+        // (sửa đồng hồ trên trình duyệt cũng vô ích: máy chủ tự so với hạn nộp của lượt thi)
+        let timer = null;
+        function startTimer(seconds) {
+            const end = Date.now() + seconds * 1000;
+            document.getElementById('timerBox').classList.remove('hidden');
+            document.querySelectorAll('.timerText').forEach(el => el.classList.remove('hidden'));
+            const tick = () => {
+                const left = Math.max(0, Math.round((end - Date.now()) / 1000));
+                const text = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
+                document.querySelectorAll('.timerText').forEach(el => {
+                    el.textContent = text;
+                    el.classList.toggle('!text-red-600', left <= 60);
+                });
+                if (left === 0) {
+                    stopTimer();
+                    closeConfirm();
+                    document.getElementById('submitMsg').textContent = 'Hết giờ, hệ thống tự nộp bài.';
+                    submitExam();
+                }
+            };
+            tick();
+            timer = setInterval(tick, 1000);
+        }
+        function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
+
+        // Câu trắc nghiệm trả chữ cái; đúng/sai trả 4 ký tự Đ/S ('-' là ý bỏ trống); còn lại là chữ đã nhập.
+        function selectedOf(q) {
+            if (typeOf(q) === 'DS') {
+                const v = [0, 1, 2, 3].map(i => (document.querySelector(`input[name="q_${q.Id}_${i}"]:checked`) || {}).value || '-').join('');
+                return v === '----' ? '' : v;
+            }
+            if (typeOf(q) === 'NG' || typeOf(q) === 'TL') {
+                const el = document.querySelector(`[name="q_${q.Id}"]`);
+                return el ? el.value.trim() : '';
+            }
+            const el = document.querySelector(`input[name="q_${q.Id}"]:checked`);
+            return el ? el.value : "";
+        }
+        function answerOf(q) {
+            const v = selectedOf(q);
+            return typeOf(q) === 'TL' ? { questionId: q.Id, selectedAnswer: '', textAnswer: v } : { questionId: q.Id, selectedAnswer: v };
+        }
+
+        function updateProgress() {
+            const dots = document.querySelectorAll('.q-dot');
+            let done = 0;
+            allQuestions.forEach((q, i) => {
+                const has = !!selectedOf(q);
+                if (has) done++;
+                if (dots[i]) dots[i].classList.toggle('is-done', has);
+            });
+            const total = allQuestions.length;
+            document.querySelectorAll('.progressText').forEach(el => el.textContent = `${done}/${total} câu`);
+            document.querySelectorAll('.progressBar').forEach(el => el.style.width = (total ? done / total * 100 : 0) + '%');
+        }
+
+        // ----- Giữ đáp án khi lỡ tải lại trang: lưu tạm trong thẻ trình duyệt này, gắn với lượt thi, nộp xong thì xóa -----
+        let draftKey = null;
+        function saveDraft() {
+            if (!draftKey) return;
+            const draft = {};
+            allQuestions.forEach(q => { const v = selectedOf(q); if (v) draft[q.Id] = v; });
+            try { sessionStorage.setItem(draftKey, JSON.stringify(draft)); } catch (e) { /* hết chỗ lưu: vẫn làm bài bình thường */ }
+        }
+        function fillAnswer(q, v) {
+            const check = (name, value) => { const el = document.querySelector(`input[name="${name}"][value="${value}"]`); if (el) el.checked = true; };
+            if (typeOf(q) === 'DS') {
+                [...v].forEach((c, i) => { if (c === 'D' || c === 'S') check(`q_${q.Id}_${i}`, c); });
+            } else if (typeOf(q) === 'NG' || typeOf(q) === 'TL') {
+                const el = document.querySelector(`[name="q_${q.Id}"]`);
+                if (el && !el.value) el.value = v;
+            } else if (KEYS.includes(v)) {
+                check(`q_${q.Id}`, v);
+            }
+        }
+        function useDraft(key) {
+            draftKey = key;
+            let draft = null;
+            try { draft = JSON.parse(sessionStorage.getItem(key) || 'null'); } catch (e) { draft = null; }
+            if (draft) allQuestions.forEach(q => { if (draft[q.Id] && !selectedOf(q)) fillAnswer(q, String(draft[q.Id])); });
+            updateProgress();
+            saveDraft();
+        }
+        function clearDraft() {
+            if (draftKey) try { sessionStorage.removeItem(draftKey); } catch (e) { /* bỏ qua */ }
+            draftKey = null;
+        }
+
+        let submitting = false;
+        async function submitExam() {
+            if (submitting) return;   // hết giờ đúng lúc đang gửi bài thì không gửi lần thứ hai
+            submitting = true;
             const btn = document.getElementById('submitExamBtn');
             const msg = document.getElementById('submitMsg');
-            if (!allQuestions.length) {
-                msg.textContent = "Chưa có câu hỏi để nộp.";
-                msg.className = "text-sm text-red-600 font-medium";
-                return;
-            }
+            const answers = allQuestions.map(answerOf);
 
-            const answers = allQuestions.map(q => {
-                const selected = document.querySelector(`input[name="q_${q.Id}"]:checked`);
-                return {
-                    questionId: q.Id,
-                    selectedAnswer: selected ? selected.value : ""
-                };
-            });
-
-            msg.textContent = "Đang chấm bài...";
-            msg.className = "text-sm text-brand-600 font-medium";
+            OT.setMessage(msg, "Đang chấm bài...", "info");
             btn.disabled = true;
 
             try {
-                const res = await fetch(`${API_BASE_URL}/Exam/submit`, {
+                // Gửi kèm token để máy chủ lưu lượt làm bài vào lịch sử (bảng ExamResults).
+                const data = await OT.api(isGuest ? '/trial/submit' : '/Exam/submit', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ answers: answers })
+                    body: JSON.stringify(isGuest ? { token: trial.token, answers } : {
+                        answers: answers,
+                        examCode: selectedExamCode || '',
+                        sessionId: sessionId
+                    })
                 });
-                if (!res.ok) {
-                    const errText = await res.text();
-                    throw new Error(errText || "Không thể chấm bài.");
-                }
-                const data = await res.json();
-                msg.textContent = "Đã nộp bài thành công.";
-                msg.className = "text-sm text-emerald-600 font-medium";
-
+                if (isGuest) sessionStorage.removeItem('trial');
+                clearDraft();
+                stopTimer();
+                document.getElementById('timerBox').classList.add('hidden');
+                document.querySelectorAll('.timerText').forEach(el => el.classList.add('hidden'));
+                showResult(data);
                 recordExamActivity(data.ScorePercentage, data.CorrectCount, data.TotalQuestions);
-
-                const resultBox = document.getElementById('resultBox');
-                const summary = document.getElementById('resultSummary');
-                const details = document.getElementById('resultDetails');
-                resultBox.classList.remove('hidden');
-                summary.textContent = `Kết quả: ${data.CorrectCount}/${data.TotalQuestions} câu đúng — ${data.ScorePercentage}%`;
-
-                details.innerHTML = (data.Details || []).map((d, index) => `
-                    <div class="rounded-xl border ${d.isCorrect ? 'border-emerald-200 bg-emerald-50' : 'border-red-200 bg-red-50'} p-4">
-                        <div class="flex items-center justify-between mb-2">
-                            <span class="font-bold text-slate-800">Câu ${index + 1}</span>
-                            <span class="text-xs font-bold ${d.isCorrect ? 'text-emerald-600' : 'text-red-600'}">${d.isCorrect ? 'Đúng' : 'Sai'}</span>
-                        </div>
-                        <p class="text-sm text-slate-700 mb-2">${escapeHtml(d.content || '')}</p>
-                        <p class="text-xs text-slate-600">Bạn chọn: <span class="font-bold">${d.selectedAnswer || 'Chưa chọn'}</span> • Đáp án đúng: <span class="font-bold">${d.correctAnswer}</span></p>
-                        <p class="text-xs text-slate-500 mt-1">${escapeHtml(d.explanation || '')}</p>
-                    </div>
-                `).join('');
+                OT.setMessage(msg, data.Saved ? "Đã nộp bài và lưu vào lịch sử làm bài." : (data.Note || "Đã nộp bài thành công."), "success");
+                btn.classList.add('hidden');
             } catch (err) {
-                msg.textContent = err.message || "Nộp bài thất bại.";
-                msg.className = "text-sm text-red-600 font-medium";
+                OT.setMessage(msg, err.message || "Nộp bài thất bại.", "error");
+                // Lượt thi đã nộp hoặc đã quá hạn (409) thì không cho bấm nộp lại.
+                btn.disabled = /hết thời gian|đã nộp/i.test(msg.textContent);
+                if (btn.disabled) stopTimer();
             } finally {
-                btn.disabled = false;
+                submitting = false;
             }
-        });
-
-        document.getElementById('backBtn').addEventListener('click', () => {
-            window.location.href = 'index.html';
-        });
+        }
 
         /* ===== Ghi nhận hoạt động luyện tập → heatmap ở Trang cá nhân ===== */
         function recordExamActivity(pct, correct, total) {
@@ -196,7 +398,94 @@
             } catch (e) { /* không chặn nộp bài nếu lỗi lưu trữ */ }
         }
 
-        const selectedSubject = new URLSearchParams(window.location.search).get('subject');
+        function showScore(data) {
+            const blank = data.BlankCount || 0, pending = data.PendingEssay || 0;
+            document.getElementById('resultSummary').textContent = `Kết quả: ${data.CorrectCount}/${data.TotalQuestions} câu đúng — ${data.ScorePercentage}%`;
+            document.getElementById('pointSummary').textContent = data.MaxPoints != null
+                ? `Điểm: ${OT.num(data.EarnedPoints)}/${OT.num(data.MaxPoints)}${pending ? ' (chưa gồm ' + pending + ' câu tự luận chờ chấm)' : ''}` : '';
+            document.getElementById('scoreRing').style.setProperty('--p', data.ScorePercentage);
+            document.getElementById('scoreText').textContent = data.ScorePercentage + '%';
+            document.getElementById('countCorrect').textContent = data.CorrectCount;
+            document.getElementById('countWrong').textContent = Math.max(0, data.TotalQuestions - data.CorrectCount - blank - pending);
+            document.getElementById('countBlank').textContent = blank;
+            document.getElementById('countPending').textContent = pending;
+            document.getElementById('pendingChip').classList.toggle('hidden', !pending);
+            // Lời nhắn và ảnh theo mức điểm
+            const p = Number(data.ScorePercentage) || 0;
+            const cheer = pending ? ['sv-doc-so-tay.jpg', 'Đã nộp bài, còn phần tự luận', 'Điểm hiện tại chưa gồm các câu tự luận đang chờ chấm.']
+                : p >= 80 ? ['sv-tung-mu-tot-nghiep.jpg', 'Xuất sắc! Bạn làm rất tốt', 'Hãy thử một bộ đề mới để giữ phong độ.']
+                : p >= 50 ? ['sv-doi-ban-san-truong.jpg', 'Khá tốt, cố thêm một chút nữa!', 'Đọc lời giải những câu sai bên dưới rồi làm lại bộ đề.']
+                : ['sv-tu-hoc.jpg', 'Đừng nản, ôn lại là tiến bộ ngay', 'Xem kỹ lời giải từng câu, hoặc dùng chế độ Ôn tập trước khi thi thử lại.'];
+            document.getElementById('cheerImg').src = '../assets/img/' + cheer[0];
+            document.getElementById('cheerTitle').textContent = cheer[1];
+            document.getElementById('cheerText').textContent = cheer[2];
+        }
+
+        function showDetails(details) {
+            document.getElementById('resultDetails').innerHTML = details.map(OT.detailCard).join('');
+            // Tô màu bảng số câu theo kết quả
+            const dots = document.querySelectorAll('.q-dot');
+            const color = { ok: 'is-correct', bad: 'is-wrong', blank: 'is-blank', part: 'is-done', wait: 'is-done' };
+            details.forEach((d, i) => {
+                if (!dots[i]) return;
+                dots[i].classList.remove('is-done', 'is-correct', 'is-wrong', 'is-blank');
+                dots[i].classList.add(color[OT.detailState(d)[1]]);
+            });
+        }
+
+        function showResult(data) {
+            document.getElementById('resultBox').classList.remove('hidden');
+            showScore(data);
+            // Bài đã nộp thì ẩn phần câu hỏi, chỉ còn phần kết quả
+            showDetails(data.Details || []);
+            document.getElementById('questionContainer').classList.add('hidden');
+            document.getElementById('mobileProgress').classList.add('hidden');
+            document.getElementById('resultBox').scrollIntoView({ block: 'start' });
+            document.getElementById('historyLink').classList.toggle('hidden', !data.Saved);
+            const panel = document.getElementById('aiPanel');
+            if (data.Saved) {
+                OT.aiPanel(panel, data.ResultId, { pending: data.PendingEssay, auto: true, onGraded: async () => {
+                    try { const r = await OT.api('/Exam/history/' + data.ResultId); showScore(r); showDetails(r.Details); } catch (e) { /* giữ kết quả cũ */ }
+                } });
+            } else if (isGuest) {
+                panel.className = 'ai-panel mb-4';
+                panel.innerHTML = '<h3 class="font-extrabold text-brand-800">Muốn lưu kết quả và để AI chấm tự luận?</h3><p class="text-sm mt-1 mb-3">Tạo tài khoản miễn phí rồi làm bài: kết quả được lưu vào lịch sử, AI hỗ trợ chấm và nhận xét.</p><a href="register.html" class="btn-orange text-sm !py-2.5">Tạo tài khoản miễn phí</a>';
+            }
+        }
+
+        const confirmBox = document.getElementById('confirmBlank');
+        function closeConfirm() { confirmBox.classList.add('hidden'); confirmBox.classList.remove('flex'); }
+
+        document.getElementById('submitExamBtn').addEventListener('click', () => {
+            const msg = document.getElementById('submitMsg');
+            if (!allQuestions.length) {
+                OT.setMessage(msg, "Chưa có câu hỏi để nộp.", "error");
+                return;
+            }
+            const blank = allQuestions.filter(q => !selectedOf(q)).length;
+            if (blank) {
+                document.getElementById('blankCount').textContent = blank;
+                confirmBox.classList.remove('hidden'); confirmBox.classList.add('flex');
+                return;
+            }
+            submitExam();
+        });
+        document.getElementById('blankCancel').addEventListener('click', closeConfirm);
+        document.getElementById('blankOk').addEventListener('click', () => { closeConfirm(); submitExam(); });
+        document.getElementById('retryBtn').addEventListener('click', () => {
+            if (isGuest) window.location.href = 'ky-thi.html?loai=' + encodeURIComponent((trial && trial.loai) || 'SPT') + '#thi-thu';
+            else window.location.reload();
+        });
+
+        // "Quay lại" chỉ quay về Kho đề thi, không xóa phiên đăng nhập (trước đây nút này làm học sinh bị đăng xuất)
+        document.getElementById('backBtn').addEventListener('click', () => {
+            window.location.href = isGuest ? 'ky-thi.html?loai=' + encodeURIComponent((trial && trial.loai) || 'SPT') : 'kho-de-thi.html';
+        });
+
+        // "Tổng hợp" là nhãn của đề nhiều môn, không câu nào mang môn đó nên không dùng để lọc
+        // (nút "Làm lại" ở trang Lịch sử và Xem lại gửi kèm nhãn này).
+        const subjectParam = new URLSearchParams(window.location.search).get('subject');
+        const selectedSubject = subjectParam && subjectParam.trim().toLowerCase() !== 'tổng hợp' ? subjectParam : null;
         const selectedExamCode = new URLSearchParams(window.location.search).get('examCode');
 
         async function init() {
@@ -213,8 +502,51 @@
                     return;
                 }
                 allQuestions = filtered;
+                const title = selectedExamCode || 'Bộ đề tổng hợp';
+                document.getElementById('examTitle').textContent = title;
+                document.getElementById('crumbExam').textContent = title;
+                document.getElementById('examSubject').textContent = (selectedSubject ? 'Môn ' + selectedSubject + ' · ' : '') + filtered.length + ' câu hỏi';
                 renderQuestions(filtered);
-
+                const mon = new Set(filtered.map(q => q.SubjectCategory)).size > 1 ? 'Tổng hợp' : filtered[0].SubjectCategory;
+                const anh = OT.subjectImage(selectedSubject || mon, 0);
+                if (anh) document.getElementById('examImg').src = anh;
+                document.getElementById('examHeading').textContent = title + ' · ' + filtered.length + ' câu' + (selectedSubject ? ' môn ' + selectedSubject : '');
+                document.getElementById('examKicker').textContent = isGuest ? 'Thi thử miễn phí · ' + trial.name : reviewMode ? 'Chế độ ôn tập' : 'Chế độ thi thử';
+                document.getElementById('examHint').textContent = reviewMode ? 'Trả lời là biết đúng sai và đọc lời giải ngay, không tính vào lịch sử.'
+                    : isGuest ? 'Bài thi thử không cần tài khoản: nộp bài để xem điểm, đáp án và lời giải.'
+                    : 'Máy chủ giữ giờ làm bài. Trả lời từng câu rồi bấm Nộp bài; hết giờ hệ thống tự nộp.';
+                document.getElementById('modeBadge').textContent = reviewMode ? 'Chế độ ôn tập' : 'Chế độ thi thử';
+                if (reviewMode) {
+                    document.getElementById('submitExamBtn').parentElement.classList.add('hidden');
+                } else {
+                    // Thời gian làm bài lấy từ bảng Exams; đề không có trong bảng thì tính 1,25 phút/câu.
+                    let minutes = Math.ceil(filtered.length * 1.25);
+                    if (selectedExamCode) {
+                        try {
+                            const exam = await OT.api('/Exams/' + encodeURIComponent(selectedExamCode));
+                            minutes = exam.DurationMinutes;
+                            if (exam.Title && exam.Title !== exam.ExamCode) document.getElementById('examTitle').textContent = exam.ExamCode + ' – ' + exam.Title;
+                        } catch (e) { /* giữ thời gian mặc định */ }
+                    }
+                    document.getElementById('examSubject').textContent += ' · ' + minutes + ' phút';
+                    // Xin máy chủ mở lượt thi: máy chủ ghi giờ bắt đầu, hạn nộp và trả số giây còn lại.
+                    let seconds = minutes * 60;
+                    if (isGuest) {
+                        seconds = Math.max(0, Math.round((trial.end - Date.now()) / 1000));
+                    } else if (selectedExamCode) {
+                        try {
+                            const s = await OT.api('/Exam/start', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ examCode: selectedExamCode }) });
+                            sessionId = s.SessionId;
+                            seconds = s.SecondsLeft;
+                        } catch (e) {
+                            document.getElementById('submitMsg').textContent = 'Không mở được lượt thi trên máy chủ: bài làm vẫn được chấm nhưng không lưu vào lịch sử.';
+                        }
+                    }
+                    if (isGuest) useDraft('bai-nhap:khach:' + trial.token);
+                    else if (sessionId) useDraft('bai-nhap:' + sessionId);
+                    startTimer(seconds);
+                }
             } catch (err) {
                 document.getElementById('questionContainer').innerHTML = `<p class="text-red-600 text-sm">${escapeHtml(err.message)}</p>`;
             }
@@ -222,7 +554,5 @@
 
         init();
     </script>
-<script src="stroke-icons.js"></script>
-<script src="auth-nav.js"></script>
 </body>
 </html>

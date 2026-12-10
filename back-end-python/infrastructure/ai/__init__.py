@@ -1,1 +1,1 @@
-"""Package AI của infrastructure (Gemini client...)."""
+"""Infrastructure: dịch vụ AI bên ngoài."""

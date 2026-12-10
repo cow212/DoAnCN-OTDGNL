@@ -5,87 +5,97 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quản Trị - Thêm Đề Thi - Ôn Thi ĐGNL</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <script src="../js/tailwind-config.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui'] },
-                    colors: { brand: { 50: '#fef2f2', 100: '#fee2e2', 500: '#ef4444', 600: '#dc2626', 700: '#b91c1c' } }
-                }
-            }
-        }
-    </script>
-    <style>
-        body { font-family: 'Inter', sans-serif; }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/theme.css">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23dc2626'/%3E%3Cpath fill='%23fff' d='M12 4l7 4.700-7 4.700-7-4.700zm0 6.700l7 4.300-7 4.700-7-4.300z'/%3E%3C/svg%3E">
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased min-h-screen">
+<body data-page="admin" data-admin-tab="cau-hoi" class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
 
-    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur border-b border-slate-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-                <a href="index.html" class="flex items-center gap-2 font-black text-xl text-brand-700">
-                    <span class="inline-flex w-8 h-8 items-center justify-center rounded-lg bg-brand-600 text-white">
-                        <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M12 2l9 6-9 6-9-6 9-6zm0 8.5l9 5.5-9 6-9-5.5 9-5.5z"/></svg>
-                    </span>
-                    Ôn Thi ĐGNL
-                </a>
-                <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-600">Quản lý</span>
+    <div id="siteHeader"></div>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div>
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                <nav class="text-sm text-slate-500" aria-label="Đường dẫn"><a href="index.html" class="hover:text-brand-600">Trang chủ</a> <span class="mx-1">›</span> <span class="text-brand-600 font-medium">Quản trị</span></nav>
+                <div class="flex items-center gap-2">
+                    <button id="openImportBtn" type="button" onclick="if (window.openImport) window.openImport();" class="hidden px-4 py-2 rounded-full text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition">Tải đề thi</button>
+                    <button id="backBtn" type="button" class="px-4 py-2 rounded-full text-sm font-semibold text-brand-600 border border-brand-300 bg-white hover:bg-brand-50 transition">← Quay lại</button>
+                </div>
             </div>
-            <div class="flex items-center gap-3">
-                <button id="openImportBtn" type="button" onclick="if (window.openImport) window.openImport();" class="px-4 py-2 rounded-lg text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition">Tải đề thi</button>
-                <button id="backBtn" type="button" class="px-4 py-2 rounded-lg text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 shadow-sm transition">← Quay lại</button>
+
+            <div id="adminTabs"></div>
+            <div class="page-hero">
+            <img class="bg" src="../assets/img/sv-may-tinh.jpg" alt="">
+            <div class="inner">
+                <div><span class="eyebrow">Trang quản trị</span><h1>Quản lý câu hỏi</h1><p class="lead">Thêm, sửa, xóa câu hỏi, gắn ảnh minh họa và tải cả đề từ tệp CSV, JSON, Excel, PDF.</p></div>
+                
             </div>
         </div>
-    </header>
 
-    <main class="pt-20 pb-12 px-4">
-        <div class="max-w-4xl mx-auto">
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 mb-6">
-                <h1 class="text-2xl font-black">Thêm câu hỏi mới</h1>
-                <p class="text-slate-500 text-sm mt-1">Admin nhập câu hỏi, đáp án và lời giải. Đáp án đúng chọn A/B/C/D.</p>
+            <!-- Số liệu thật tính từ danh sách câu hỏi -->
+            <div id="adminStats" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6">
+                <div class="stat-card"><span class="stat-ico "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span><div class="min-w-0"><div id="stQuestions" class="text-2xl font-semibold text-slate-900">–</div><div class="text-xs text-slate-500">câu hỏi</div></div></div>
+                <div class="stat-card"><span class="stat-ico blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5M8 7h7"/></svg></span><div class="min-w-0"><div id="stSets" class="text-2xl font-semibold text-slate-900">–</div><div class="text-xs text-slate-500">bộ đề</div></div></div>
+                <div class="stat-card"><span class="stat-ico amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><div class="min-w-0"><div id="stSubjects" class="text-2xl font-semibold text-slate-900">–</div><div class="text-xs text-slate-500">môn học</div></div></div>
+                <a href="nguoi-dung.html" class="stat-card hover:border-brand-300 transition"><span class="stat-ico green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><div class="min-w-0"><div id="stAttempts" class="text-2xl font-semibold text-slate-900">–</div><div class="text-xs text-slate-500">lượt làm bài · điểm TB <span id="stAvg">–</span></div></div></a>
             </div>
 
-            <div id="deniedBox" class="hidden bg-red-50 border border-red-200 text-red-700 rounded-2xl p-6 text-center">
-                <p class="font-bold">Bạn không có quyền admin.</p>
-                <p class="text-sm mt-1">Vui lòng đăng nhập bằng tài khoản admin.</p>
-                <a href="login.html" class="inline-block mt-3 px-4 py-2 rounded-lg text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 transition">Đăng nhập</a>
-            </div>
+            <div id="deniedBox" class="hidden"></div>
 
-            <div id="adminBox" class="hidden bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+            <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-6 items-start">
+            <div id="adminBox" class="hidden card p-6">
+                <h2 class="text-xl font-semibold mb-1">Thêm câu hỏi mới</h2>
+                <p class="text-slate-500 text-sm mb-4">Chọn dạng câu, nhập nội dung, đáp án và lời giải.</p>
                 <form id="questionForm" class="space-y-4">
+                    <div class="grid grid-cols-[minmax(0,1fr)_7rem] gap-4">
+                        <div>
+                            <label for="qType" class="block text-sm font-semibold text-slate-700 mb-1">Dạng câu</label>
+                            <select id="qType" class="field">
+                                <option value="TN">Trắc nghiệm A, B, C, D</option>
+                                <option value="DS">Đúng / Sai (4 ý)</option>
+                                <option value="NG">Trả lời ngắn</option>
+                                <option value="TL">Tự luận</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="qPoints" class="block text-sm font-semibold text-slate-700 mb-1">Điểm</label>
+                            <input id="qPoints" type="number" min="0.05" max="10" step="0.05" value="1" class="field">
+                        </div>
+                    </div>
                     <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-1">Nội dung câu hỏi</label>
-                        <textarea id="qContent" rows="3" required placeholder="Nhập nội dung câu hỏi..." class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-4 focus:ring-brand-100 transition outline-none"></textarea>
+                        <textarea id="qContent" rows="3" required placeholder="Nhập nội dung câu hỏi..." class="field"></textarea>
+                    </div>
+
+                    <div id="optionBox" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label data-opt="0" class="block text-sm font-semibold text-slate-700 mb-1">Đáp án A</label>
+                            <input id="qA" type="text" required class="field">
+                        </div>
+                        <div>
+                            <label data-opt="1" class="block text-sm font-semibold text-slate-700 mb-1">Đáp án B</label>
+                            <input id="qB" type="text" required class="field">
+                        </div>
+                        <div>
+                            <label data-opt="2" class="block text-sm font-semibold text-slate-700 mb-1">Đáp án C</label>
+                            <input id="qC" type="text" required class="field">
+                        </div>
+                        <div>
+                            <label data-opt="3" class="block text-sm font-semibold text-slate-700 mb-1">Đáp án D</label>
+                            <input id="qD" type="text" required class="field">
+                        </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-sm font-semibold text-slate-700 mb-1">Đáp án A</label>
-                            <input id="qA" type="text" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-4 focus:ring-brand-100 transition outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-semibold text-slate-700 mb-1">Đáp án B</label>
-                            <input id="qB" type="text" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-4 focus:ring-brand-100 transition outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-semibold text-slate-700 mb-1">Đáp án C</label>
-                            <input id="qC" type="text" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-4 focus:ring-brand-100 transition outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-semibold text-slate-700 mb-1">Đáp án D</label>
-                            <input id="qD" type="text" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-4 focus:ring-brand-100 transition outline-none">
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
+                        <div id="correctBox">
                             <label class="block text-sm font-semibold text-slate-700 mb-1">Đáp án đúng</label>
-                            <select id="qCorrect" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-4 focus:ring-brand-100 transition outline-none bg-white">
+                            <input id="qCorrectText" type="text" maxlength="50" class="field hidden">
+                            <select id="qCorrect" class="field">
                                 <option value="A">A</option>
                                 <option value="B">B</option>
                                 <option value="C">C</option>
@@ -94,12 +104,13 @@
                         </div>
                         <div>
                             <label class="block text-sm font-semibold text-slate-700 mb-1">Môn học</label>
-                            <select id="qSubject" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-4 focus:ring-brand-100 transition outline-none bg-white">
+                            <select id="qSubject" class="field">
                                 <option>Toán</option>
                                 <option>Ngữ văn</option>
                                 <option>Tiếng Anh</option>
                                 <option>Vật lý</option>
                                 <option>Hóa học</option>
+                                <option>Sinh học</option>
                                 <option>Địa lý</option>
                                 <option>Lịch sử</option>
                                 <option>Khác</option>
@@ -107,53 +118,82 @@
                         </div>
                     </div>
 
+                    <div id="keyBox" class="hidden">
+                        <label for="qKey" class="block text-sm font-semibold text-slate-700 mb-1">Ý chấm tự luận (mỗi dòng: điểm|ý cần có|từ khóa 1;từ khóa 2)</label>
+                        <textarea id="qKey" rows="4" maxlength="4000" class="field" placeholder="0.5|Nêu được điều kiện|x>1&#10;0.5|Kết luận đúng|(1;9]"></textarea>
+                    </div>
+
                     <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-1">Mã đề / Bộ đề</label>
-                        <input id="qExamCode" list="examCodeOptions" type="text" placeholder="VD: DGL-001 (để trống nếu chung)" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-4 focus:ring-brand-100 transition outline-none">
+                        <input id="qExamCode" list="examCodeOptions" type="text" placeholder="VD: DGL-001 (để trống nếu chung)" class="field">
                         <datalist id="examCodeOptions"></datalist>
                     </div>
 
                     <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-1">Lời giải (tùy chọn)</label>
-                        <textarea id="qExplanation" rows="2" placeholder="Giải thích đáp án..." class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-4 focus:ring-brand-100 transition outline-none"></textarea>
+                        <textarea id="qExplanation" rows="2" placeholder="Giải thích đáp án..." class="field"></textarea>
                     </div>
 
-                    <button type="submit" class="w-full py-3 rounded-xl text-white font-bold bg-brand-600 hover:bg-brand-700 shadow-md transition">Thêm câu hỏi</button>
+                    <!-- Ảnh minh họa: tải lên qua API /api/Upload/image (Cloudinary nếu có khóa, nếu không lưu trên máy chủ); câu hỏi chỉ lưu đường dẫn ảnh -->
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <label for="qImageFile" class="block text-sm font-semibold text-slate-700">Ảnh minh họa (tùy chọn)</label>
+                            <span id="cloudStatus" class="text-xs text-slate-500"></span>
+                        </div>
+                        <input id="qImageFile" type="file" accept="image/png,image/jpeg,image/gif,image/webp" class="field !py-2 text-sm">
+                        <input id="qImageUrl" type="hidden">
+                        <div id="qImagePreview" class="hidden mt-3 flex items-start gap-3">
+                            <img id="qImageImg" alt="Ảnh minh họa đã tải lên" class="max-h-40 max-w-[60%] rounded-xl border border-slate-200 bg-white">
+                            <div class="min-w-0 text-xs text-slate-500">
+                                <p id="qImageInfo" class="break-all mb-2"></p>
+                                <button id="qImageRemove" type="button" class="px-3 py-1.5 rounded-full font-semibold text-red-600 border border-red-200 hover:bg-red-50 transition">Bỏ ảnh</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 rounded-full text-white font-semibold bg-brand-600 hover:bg-brand-700 shadow-md transition">Thêm câu hỏi</button>
                 </form>
 
                 <p id="message" class="mt-4 text-center text-sm font-medium min-h-[20px]"></p>
             </div>
 
-            <div id="questionListBox" class="hidden bg-white rounded-2xl shadow-sm border border-slate-100 p-6 mt-6">
+            <div id="questionListBox" class="hidden card p-6">
                 <div class="flex items-center justify-between mb-4">
                     <div>
-                        <h2 class="text-xl font-black">Quản lý câu hỏi</h2>
+                        <h2 class="text-xl font-semibold">Quản lý câu hỏi</h2>
                         <p class="text-slate-500 text-sm mt-1">Danh sách các câu hỏi hiện có trong hệ thống.</p>
                     </div>
-                    <button id="reloadQuestionsBtn" type="button" class="px-4 py-2 rounded-lg text-sm font-bold text-white bg-brand-600 hover:bg-brand-700 transition">Tải lại</button>
+                    <button id="reloadQuestionsBtn" type="button" class="px-4 py-2 rounded-full text-sm font-semibold text-brand-600 border border-brand-300 hover:bg-brand-50 transition">Tải lại</button>
                 </div>
-                <div class="mb-4 grid sm:grid-cols-[1fr_auto_auto] gap-3">
-                    <select id="recordActionSelect" class="px-4 py-3 rounded-xl border border-slate-200 bg-white text-sm"></select>
-                    <button id="recordEditBtn" type="button" class="px-4 py-3 rounded-lg text-sm font-bold text-white bg-amber-500 hover:bg-amber-600 transition">Sửa đề</button>
-                    <button id="recordDeleteBtn" type="button" class="px-4 py-3 rounded-lg text-sm font-bold text-white bg-red-500 hover:bg-red-600 transition">Xóa đề</button>
+                <div class="mb-4 grid sm:grid-cols-[minmax(0,1fr)_auto_auto] gap-3">
+                    <select id="recordActionSelect" class="field min-w-0 text-sm"></select>
+                    <button id="recordEditBtn" type="button" class="px-4 py-3 rounded-lg text-sm font-bold text-white bg-amber-500 hover:bg-amber-600 transition">Sửa câu</button>
+                    <button id="recordDeleteBtn" type="button" class="px-4 py-3 rounded-lg text-sm font-bold text-white bg-red-500 hover:bg-red-600 transition">Xóa câu</button>
                 </div>
+                <div class="mb-4 grid sm:grid-cols-[minmax(0,1fr)_auto] gap-3">
+                    <input id="listSearch" type="search" placeholder="Tìm theo nội dung, mã đề hoặc ID..." class="field !py-2 text-sm" aria-label="Tìm câu hỏi">
+                    <select id="listSubject" class="field !py-2 text-sm" aria-label="Lọc theo môn"><option value="">Tất cả môn</option></select>
+                </div>
+                <p id="listCount" class="text-xs text-slate-500 mb-2"></p>
                 <div id="questionList" class="space-y-3">
                     <p class="text-slate-500 text-sm">Đang tải danh sách câu hỏi...</p>
                 </div>
+                <button id="listMoreBtn" type="button" class="hidden mt-4 w-full py-2.5 rounded-full text-sm font-semibold text-brand-600 border border-brand-300 hover:bg-brand-50 transition">Xem thêm</button>
+            </div>
             </div>
         </div>
     <!-- Modal import đề thi -->
     <div id="importModal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
-        <div class="w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-slate-100 p-6">
+        <div class="w-full max-w-2xl max-h-[92vh] overflow-y-auto bg-white rounded-2xl shadow-2xl border border-slate-100 p-6">
             <div class="flex items-center justify-between mb-4">
                 <div>
-                    <h3 class="text-xl font-black">Tải đề thi</h3>
-                    <p class="text-sm text-slate-500 mt-1">Hỗ trợ file CSV, JSON, Excel (.xlsx, .xls).</p>
+                    <h3 class="text-xl font-semibold">Tải đề thi</h3>
+                    <p class="text-sm text-slate-500 mt-1">Hỗ trợ file CSV, JSON, Excel (.xlsx, .xls) và PDF có chữ.</p>
                 </div>
                 <button id="closeImportModal" type="button" class="text-slate-400 hover:text-slate-600 text-2xl leading-none">&times;</button>
             </div>
 
-            <input id="importFile" type="file" accept=".csv,.json,.xlsx,.xls" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white">
+            <input id="importFile" type="file" accept=".csv,.json,.xlsx,.xls,.pdf" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white">
             <div class="mt-4">
                 <label class="block text-sm font-bold text-slate-700 mb-2">Môn áp dụng khi tải lên</label>
                 <select id="importSubject" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white">
@@ -163,9 +203,15 @@
                     <option value="Tiếng Anh">Tiếng Anh</option>
                     <option value="Vật lý">Vật lý</option>
                     <option value="Hóa học">Hóa học</option>
+                    <option value="Sinh học">Sinh học</option>
                     <option value="Địa lý">Địa lý</option>
                     <option value="Lịch sử">Lịch sử</option>
                 </select>
+            </div>
+
+            <div id="importCodeBox" class="hidden mt-4">
+                <label class="block text-sm font-bold text-slate-700 mb-2">Mã đề cho file PDF</label>
+                <input id="importExamCode" type="text" class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white" placeholder="VD: SINH10-GK1-MD01">
             </div>
 
             <div id="importPreview" class="mt-4 max-h-64 overflow-auto rounded-xl border border-slate-100 bg-slate-50 p-3 text-xs text-slate-600">
@@ -182,29 +228,38 @@
     </div>
 
     </main>
-
+    <div id="siteFooter"></div>
+    <script src="../js/layout.js"></script>
     <script>
-        if (!localStorage.getItem('user')) { window.location.href = 'login.html'; }
-        const user = JSON.parse(localStorage.getItem('user') || '{}');
-        if ((user.Role || '').toLowerCase() !== 'admin') {
-            document.getElementById('deniedBox').classList.remove('hidden');
-        } else {
+        OT.requireAdmin(() => {
+            document.getElementById('adminStats').classList.remove('hidden');
+            document.getElementById('openImportBtn').classList.remove('hidden');
             document.getElementById('adminBox').classList.remove('hidden');
             document.getElementById('questionListBox').classList.remove('hidden');
-            loadQuestions();
-        }
+            // Chạy sau khi script load xong để các hàm bên dưới đã được khai báo.
+            document.addEventListener('DOMContentLoaded', () => { loadQuestions(); loadOverview(); checkCloudinary(); });
+        });
 
-        const API_BASE_URL = "http://localhost:8000/api";
         const msg = document.getElementById('message');
+        // Ẩn hiện các ô theo dạng câu.
+        function applyType() {
+            const t = document.getElementById('qType').value;
+            const hasOpts = t === 'TN' || t === 'DS';
+            document.getElementById('optionBox').classList.toggle('hidden', !hasOpts);
+            ['qA', 'qB', 'qC', 'qD'].forEach(id => document.getElementById(id).required = hasOpts);
+            document.querySelectorAll('[data-opt]').forEach(l => l.textContent = (t === 'DS' ? 'Ý ' + 'abcd'[l.dataset.opt] + ')' : 'Đáp án ' + 'ABCD'[l.dataset.opt]));
+            document.getElementById('correctBox').classList.toggle('hidden', t === 'TL');
+            document.getElementById('qCorrect').classList.toggle('hidden', t !== 'TN');
+            const text = document.getElementById('qCorrectText');
+            text.classList.toggle('hidden', t === 'TN');
+            text.placeholder = t === 'DS' ? 'Ví dụ: ĐSĐS' : 'Đáp số, ví dụ 12 hoặc 5/3';
+            document.getElementById('keyBox').classList.toggle('hidden', t !== 'TL');
+        }
+        document.getElementById('qType').addEventListener('change', applyType);
         let editingId = null;
         let loadedQuestions = [];
 
-        function setMessage(text, type) {
-            if (!msg) return;
-            msg.textContent = text;
-            msg.className = "mt-4 text-center text-sm font-medium min-h-[20px] " +
-                (type === 'error' ? 'text-red-600' : type === 'success' ? 'text-emerald-600' : 'text-brand-600');
-        }
+        function setMessage(text, type) { OT.setMessage(msg, text, type); }
 
         function escapeHtml(text) {
             return String(text).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -216,15 +271,66 @@
             if (btn) btn.textContent = "Thêm câu hỏi";
             const examCode = document.getElementById('qExamCode');
             if (examCode) examCode.value = '';
+            setImage('');
+        }
+
+        // ----- Ảnh minh họa (Cloudinary) -----
+        let cloudReady = false;
+        let cloudProvider = '';
+        function setImage(url, info) {
+            document.getElementById('qImageUrl').value = url || '';
+            document.getElementById('qImageFile').value = '';
+            document.getElementById('qImagePreview').classList.toggle('hidden', !url);
+            document.getElementById('qImagePreview').classList.toggle('flex', !!url);
+            if (url) document.getElementById('qImageImg').src = OT.imageSrc(url);
+            document.getElementById('qImageInfo').textContent = info || url || '';
+        }
+        async function checkCloudinary() {
+            const el = document.getElementById('cloudStatus');
+            try {
+                const st = await OT.api('/Upload/status');
+                cloudReady = st.Configured;
+                el.textContent = !st.Configured ? 'Chưa sẵn sàng lưu ảnh' : st.Provider === 'Cloudinary' ? 'Lưu trên Cloudinary (' + st.CloudName + ')' : 'Lưu trên máy chủ (chưa có khóa Cloudinary)';
+                cloudProvider = st.Provider;
+                el.className = 'text-xs font-medium ' + (st.Configured ? 'text-emerald-600' : 'text-amber-600');
+            } catch (err) { el.textContent = 'Không kiểm tra được Cloudinary'; }
+        }
+        document.getElementById('qImageFile').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            if (file.size > 5 * 1024 * 1024) { setMessage('Ảnh vượt quá 5 MB.', 'error'); e.target.value = ''; return; }
+            if (!cloudReady) { setMessage('Chưa cấu hình Cloudinary trong back-end-python/.env nên chưa tải ảnh được.', 'error'); e.target.value = ''; return; }
+            setMessage('Đang tải ảnh lên...', 'info');
+            try {
+                const fd = new FormData();
+                fd.append('file', file);
+                const r = await OT.api('/Upload/image', { method: 'POST', body: fd });
+                setImage(r.Url, `${r.Width}×${r.Height}px · ${Math.round(r.Bytes / 1024)} KB · ${r.PublicId}`);
+                setMessage('Đã tải ảnh lên ' + (cloudProvider === 'Cloudinary' ? 'Cloudinary' : 'máy chủ') + '. Bấm lưu câu hỏi để gắn ảnh.', 'success');
+            } catch (err) {
+                e.target.value = '';
+                setMessage(err.message || 'Tải ảnh thất bại.', 'error');
+            }
+        });
+        document.getElementById('qImageRemove').addEventListener('click', () => setImage(''));
+
+        async function loadOverview() {
+            try {
+                const o = await OT.api('/Exam/overview');
+                document.getElementById('stAttempts').textContent = o.Summary.Attempts;
+                document.getElementById('stAvg').textContent = o.Summary.AverageScore + '%';
+            } catch (err) { /* không ảnh hưởng phần quản lý câu hỏi */ }
         }
 
         async function loadQuestions() {
             const list = document.getElementById('questionList');
             list.innerHTML = '<p class="text-slate-500 text-sm">Đang tải danh sách câu hỏi...</p>';
             try {
-                const res = await fetch(`${API_BASE_URL}/Questions`);
-                if (!res.ok) throw new Error("Không thể tải danh sách câu hỏi.");
-                loadedQuestions = await res.json();
+                // Gửi token admin để API trả kèm đáp án đúng và lời giải.
+                loadedQuestions = await OT.api('/Questions');
+                listLimit = LIST_PAGE;
+                renderStats();
+                populateListSubject();
                 renderQuestionList();
                 populateRecordActionSelect();
                 populateExamCodeOptions();
@@ -233,21 +339,49 @@
             }
         }
 
+        const LIST_PAGE = 20;
+        let listLimit = LIST_PAGE;
+
+        function renderStats() {
+            document.getElementById('stQuestions').textContent = loadedQuestions.length;
+            document.getElementById('stSets').textContent = OT.groupSets(loadedQuestions).length;
+            document.getElementById('stSubjects').textContent = new Set(loadedQuestions.map(q => (q.SubjectCategory || '').trim()).filter(Boolean)).size;
+        }
+
+        function populateListSubject() {
+            const sel = document.getElementById('listSubject');
+            const cur = sel.value;
+            const subjects = [...new Set(loadedQuestions.map(q => (q.SubjectCategory || '').trim()).filter(Boolean))];
+            sel.innerHTML = '<option value="">Tất cả môn</option>' + subjects.map(x => `<option>${escapeHtml(x)}</option>`).join('');
+            sel.value = cur;
+        }
+
         function renderQuestionList() {
             const list = document.getElementById('questionList');
-            if (!loadedQuestions.length) {
-                list.innerHTML = '<p class="text-slate-500 text-sm">Chưa có câu hỏi nào.</p>';
+            const more = document.getElementById('listMoreBtn');
+            const kw = document.getElementById('listSearch').value.trim().toLowerCase();
+            const sub = document.getElementById('listSubject').value;
+            // Câu mới nhất lên đầu; lọc rồi mới cắt theo trang để danh sách dài vẫn nhẹ
+            const matched = loadedQuestions.slice().sort((a, b) => b.Id - a.Id).filter(q =>
+                (!sub || q.SubjectCategory === sub) &&
+                (!kw || String(q.Id) === kw || (q.Content || '').toLowerCase().includes(kw) || (q.ExamCode || '').toLowerCase().includes(kw)));
+            document.getElementById('listCount').textContent = `Hiển thị ${Math.min(listLimit, matched.length)}/${matched.length} câu hỏi`;
+            more.classList.toggle('hidden', matched.length <= listLimit);
+            if (!matched.length) {
+                list.innerHTML = '<p class="text-slate-500 text-sm">Không có câu hỏi phù hợp.</p>';
                 return;
             }
-            list.innerHTML = loadedQuestions.map(q => `
+            list.innerHTML = matched.slice(0, listLimit).map(q => `
                 <div class="rounded-2xl border border-slate-100 bg-slate-50 p-4">
                     <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
                         <div class="flex-1 min-w-0">
-                            <div class="flex items-center gap-2 mb-1">
+                            <div class="flex flex-wrap items-center gap-2 mb-1">
                                 <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-brand-50 text-brand-600">ID ${q.Id}</span>
                                 <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-slate-200 text-slate-600">${escapeHtml(q.SubjectCategory || 'Chung')}</span>
-                                <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-blue-50 text-blue-600">Mã đề: ${escapeHtml(q.ExamCode || 'Chung')}</span>
-                                <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-emerald-50 text-emerald-600">Đáp án: ${escapeHtml(q.CorrectAnswer)}</span>
+                                <span class="px-2 py-0.5 rounded-md text-xs font-bold bg-red-50 text-red-600">Mã đề: ${escapeHtml(q.ExamCode || 'Chung')}</span>
+                                <span class="type-chip">${OT.QUESTION_TYPES[q.QuestionType || 'TN']} · ${OT.num(q.Points || 1)} đ</span>
+                                ${q.QuestionType === 'TL' ? '' : `<span class="px-2 py-0.5 rounded-md text-xs font-bold bg-emerald-50 text-emerald-600">Đáp án: ${escapeHtml(q.QuestionType === 'DS' ? (q.CorrectAnswer || '').replace(/D/g, 'Đ') : (q.CorrectAnswer || ''))}</span>`}
+                                ${q.ImageUrl ? '<span class="px-2 py-0.5 rounded-md text-xs font-bold bg-red-50 text-red-600">Có ảnh</span>' : ''}
                             </div>
                             <p class="text-sm font-semibold text-slate-800 truncate">${escapeHtml(q.Content || '')}</p>
                         </div>
@@ -276,10 +410,17 @@
             document.getElementById('qB').value = q.OptionB || '';
             document.getElementById('qC').value = q.OptionC || '';
             document.getElementById('qD').value = q.OptionD || '';
-            document.getElementById('qCorrect').value = q.CorrectAnswer || 'A';
+            const type = q.QuestionType || 'TN';
+            document.getElementById('qType').value = type;
+            document.getElementById('qPoints').value = q.Points || 1;
+            document.getElementById('qCorrect').value = type === 'TN' ? q.CorrectAnswer || 'A' : 'A';
+            document.getElementById('qCorrectText').value = type === 'DS' ? (q.CorrectAnswer || '').replace(/D/g, 'Đ') : type === 'NG' ? (q.CorrectAnswer || '') : '';
+            document.getElementById('qKey').value = q.KeyPoints || '';
+            applyType();
             document.getElementById('qSubject').value = q.SubjectCategory || 'Toán';
             document.getElementById('qExamCode').value = q.ExamCode || '';
             document.getElementById('qExplanation').value = q.Explanation || '';
+            setImage(q.ImageUrl || '');
             const btn = document.querySelector('#questionForm button[type="submit"]');
             if (btn) btn.textContent = "Cập nhật câu hỏi";
             setMessage("Đang sửa câu hỏi ID " + id, "info");
@@ -288,20 +429,9 @@
         async function deleteQuestion(id) {
             if (!confirm("Bạn có chắc muốn xóa câu hỏi ID " + id + " không?")) return;
 
-            const user = JSON.parse(localStorage.getItem('user') || '{}');
-            const token = user.AccessToken;
-            if (!token) {
-                alert('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
-                window.location.href = 'login.html';
-                return;
-            }
-
             try {
-                const res = await fetch(`${API_BASE_URL}/Questions/${id}`, {
-                    method: 'DELETE',
-                    headers: { 'Authorization': 'Bearer ' + token }
-                });
-                if (!res.ok) throw new Error(await res.text());
+                // OT.api tự gắn token; token hết hạn (401) thì tự mời đăng nhập lại.
+                await OT.api('/Questions/' + id, { method: 'DELETE' });
                 await loadQuestions();
                 setMessage("Đã xóa câu hỏi ID " + id, "success");
             } catch (err) {
@@ -310,18 +440,20 @@
         }
 
         document.getElementById('reloadQuestionsBtn').addEventListener('click', loadQuestions);
+        ['listSearch', 'listSubject'].forEach(id => document.getElementById(id).addEventListener('input', () => { listLimit = LIST_PAGE; renderQuestionList(); }));
+        document.getElementById('listMoreBtn').addEventListener('click', () => { listLimit += LIST_PAGE; renderQuestionList(); });
 
         function populateRecordActionSelect() {
             const select = document.getElementById('recordActionSelect');
             if (!select) return;
-            select.innerHTML = '<option value="">Chọn đề thi</option>' +
+            select.innerHTML = '<option value="">Chọn câu hỏi</option>' +
                 loadedQuestions.map(q => `<option value="${q.Id}">ID ${q.Id} - ${escapeHtml((q.Content || '').slice(0, 60))} (${escapeHtml(q.SubjectCategory || 'Chung')})</option>`).join('');
         }
 
         function chooseRecordForEdit() {
             const id = Number(document.getElementById('recordActionSelect').value || 0);
             if (!id) {
-                setMessage('Vui lòng chọn đề thi cần sửa.', 'error');
+                setMessage('Vui lòng chọn câu hỏi cần sửa.', 'error');
                 return;
             }
             editQuestion(id);
@@ -331,7 +463,7 @@
         function chooseRecordForDelete() {
             const id = Number(document.getElementById('recordActionSelect').value || 0);
             if (!id) {
-                setMessage('Vui lòng chọn đề thi cần xóa.', 'error');
+                setMessage('Vui lòng chọn câu hỏi cần xóa.', 'error');
                 return;
             }
             deleteQuestion(id);
@@ -350,53 +482,46 @@
 
         document.getElementById('questionForm').addEventListener('submit', async (e) => {
             e.preventDefault();
-            setMessage("Đang thêm câu hỏi...", "info");
+            const saveBtn = e.target.querySelector('button[type="submit"]');
+            if (saveBtn.disabled) return;
+            setMessage(editingId ? "Đang cập nhật câu hỏi..." : "Đang thêm câu hỏi...", "info");
             const payload = {
                 Content: document.getElementById('qContent').value.trim(),
                 OptionA: document.getElementById('qA').value.trim(),
                 OptionB: document.getElementById('qB').value.trim(),
                 OptionC: document.getElementById('qC').value.trim(),
                 OptionD: document.getElementById('qD').value.trim(),
-                CorrectAnswer: document.getElementById('qCorrect').value,
+                QuestionType: document.getElementById('qType').value,
+                Points: Number(document.getElementById('qPoints').value) || 1,
+                KeyPoints: document.getElementById('qKey').value.trim(),
+                CorrectAnswer: document.getElementById('qType').value === 'TN' ? document.getElementById('qCorrect').value : document.getElementById('qCorrectText').value.trim(),
                 SubjectCategory: document.getElementById('qSubject').value,
                 ExamCode: document.getElementById('qExamCode').value.trim(),
-                Explanation: document.getElementById('qExplanation').value.trim()
+                Explanation: document.getElementById('qExplanation').value.trim(),
+                ImageUrl: document.getElementById('qImageUrl').value
             };
 
-            const user = JSON.parse(localStorage.getItem('user') || '{}');
-            const token = user.AccessToken;
-            if (!token) {
-                alert('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.');
-                window.location.href = 'login.html';
-                return;
-            }
-
-            const method = editingId ? 'PUT' : 'POST';
-            const url = editingId ? `${API_BASE_URL}/Questions/${editingId}` : `${API_BASE_URL}/Questions`;
-
+            saveBtn.disabled = true;   // bấm đúp không tạo hai câu giống nhau
             try {
-                const res = await fetch(url, {
-                    method: method,
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': 'Bearer ' + token
-                    },
+                await OT.api(editingId ? '/Questions/' + editingId : '/Questions', {
+                    method: editingId ? 'PUT' : 'POST',
+                    headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
                 });
-                if (!res.ok) {
-                    const err = await res.text();
-                    throw new Error(err || "Không thể lưu câu hỏi.");
-                }
                 setMessage(editingId ? "Cập nhật câu hỏi thành công!" : "Thêm câu hỏi thành công!", "success");
                 e.target.reset();
                 document.getElementById('qCorrect').value = "A";
+                applyType();
                 resetEditingState();
                 await loadQuestions();
             } catch (err) {
                 setMessage(err.message || "Lưu câu hỏi thất bại.", "error");
+            } finally {
+                saveBtn.disabled = false;
             }
         });
     </script>
-    <script src="admin_import.js?v=2"></script>
+    <script src="admin_pdf.js?v=1"></script>
+    <script src="admin_import.js?v=7"></script>
 </body>
 </html>

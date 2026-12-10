@@ -18,9 +18,11 @@ try:
 except ImportError:
     pass
 
+# Mặc định dùng SQL Server Express (localhost\SQLEXPRESS) để máy thiếu .env vẫn kết nối được;
+# máy dùng tên máy chủ khác thì đặt DB_CONNECTION_STRING trong .env.
 DEFAULT_CONN_STR = (
     "DRIVER={ODBC Driver 17 for SQL Server};"
-    "SERVER=localhost;"
+    "SERVER=localhost\\SQLEXPRESS;"
     "DATABASE=OnThiDGNL_DB;"
     "Trusted_Connection=yes;"
     "TrustServerCertificate=yes;"

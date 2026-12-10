@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tư vấn và thi thử - Ôn Thi ĐGNL</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../js/tailwind-config.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/theme.css">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23dc2626'/%3E%3Cpath fill='%23fff' d='M12 4l7 4.700-7 4.700-7-4.700zm0 6.700l7 4.300-7 4.700-7-4.300z'/%3E%3C/svg%3E">
+</head>
+<body data-page="admin" data-admin-tab="lien-he" data-no-consult class="bg-[#f6f7f8] antialiased min-h-screen flex flex-col">
+    <div id="siteHeader"></div>
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <nav class="text-sm text-slate-500 mb-6" aria-label="Đường dẫn"><a href="index.html" class="hover:text-brand-600">Trang chủ</a> <span class="mx-1">›</span> <a href="admin.html" class="hover:text-brand-600">Quản trị</a> <span class="mx-1">›</span> <span class="text-brand-600 font-medium">Tư vấn và thi thử</span></nav>
+        <div id="adminTabs"></div>
+        <div class="page-hero">
+            <img class="bg" src="../assets/img/sv-hanh-lang-truong.jpg" alt="">
+            <div class="inner"><div><span class="eyebrow">Trang quản trị</span><h1>Tư vấn và thi thử</h1><p class="lead">Danh sách đăng ký nhận tư vấn và các lượt thi thử không cần tài khoản. Đây là thông tin cá nhân: chỉ dùng để liên hệ tư vấn, xóa khi không còn cần.</p></div></div>
+        </div>
+        <div id="deniedBox" class="hidden"></div>
+        <div id="content" class="hidden">
+            <p id="pageMsg" class="text-sm font-medium min-h-[20px] mb-2"></p>
+            <section class="card p-5 mb-6"><h2 class="font-semibold mb-3">Đăng ký nhận tư vấn <span id="contactCount" class="font-normal text-slate-500"></span></h2><div class="table-wrap"><table class="w-full text-sm"><thead><tr class="text-left text-slate-500 border-b"><th class="py-2 pr-3">Thời gian</th><th class="pr-3">Họ tên</th><th class="pr-3">Điện thoại</th><th class="pr-3">Kỳ thi</th><th class="pr-3">Nội dung</th><th></th></tr></thead><tbody id="contactBody"></tbody></table></div></section>
+            <section class="card p-5"><h2 class="font-semibold mb-3">Lượt thi thử của khách <span id="trialCount" class="font-normal text-slate-500"></span></h2><div class="table-wrap"><table class="w-full text-sm"><thead><tr class="text-left text-slate-500 border-b"><th class="py-2 pr-3">Bắt đầu</th><th class="pr-3">Họ tên</th><th class="pr-3">Điện thoại</th><th class="pr-3">Đề</th><th>Kết quả</th></tr></thead><tbody id="trialBody"></tbody></table></div></section>
+        </div>
+    </main>
+    <div id="siteFooter"></div>
+    <script src="../js/layout.js"></script>
+    <script>
+        const esc = OT.esc;
+        const say = (text, type) => OT.setMessage(document.getElementById('pageMsg'), text, type);
+        const empty = n => `<tr><td colspan="${n}" class="py-4 text-center text-slate-500">Chưa có dữ liệu.</td></tr>`;
+        async function load() {
+            try {
+                const [contacts, trials] = await Promise.all([OT.api('/contact'), OT.api('/trial')]);
+                document.getElementById('contactCount').textContent = `(${contacts.length})`;
+                document.getElementById('contactBody').innerHTML = contacts.map(c => `
+                    <tr class="border-b border-slate-100 ${c.Handled ? 'text-slate-400' : ''}">
+                        <td class="py-2 pr-3 whitespace-nowrap">${esc(OT.fmtTime(c.CreatedAt))}</td><td class="pr-3">${esc(c.FullName)}</td><td class="pr-3 whitespace-nowrap">${esc(c.Phone)}</td>
+                        <td class="pr-3">${esc((OT.EXAMS[c.ExamType] || {}).tat || '–')}</td><td class="pr-3 break-words">${esc(c.Note)}</td>
+                        <td class="text-right whitespace-nowrap"><button data-done="${c.Id}" data-val="${!c.Handled}" class="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-brand-600">${c.Handled ? 'Mở lại' : 'Đã liên hệ'}</button>
+                        <button data-del="${c.Id}" class="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-red-500">Xóa</button></td>
+                    </tr>`).join('') || empty(6);
+                document.getElementById('trialCount').textContent = `(${trials.length})`;
+                document.getElementById('trialBody').innerHTML = trials.map(t => `
+                    <tr class="border-b border-slate-100"><td class="py-2 pr-3 whitespace-nowrap">${esc(OT.fmtTime(t.StartedAt))}</td><td class="pr-3">${esc(t.FullName)}</td><td class="pr-3">${esc(t.Phone || '–')}</td><td class="pr-3">${esc(t.ExamCode)}</td>
+                    <td>${t.SubmittedAt ? `${OT.num(t.EarnedPoints)}/${OT.num(t.MaxPoints)} điểm (${OT.num(t.ScorePercentage)}%)` : 'Chưa nộp'}</td></tr>`).join('') || empty(5);
+                document.querySelectorAll('[data-done]').forEach(b => b.addEventListener('click', async () => {
+                    try { await OT.sendJson('/contact/' + b.dataset.done, 'PUT', { handled: b.dataset.val === 'true' }); load(); } catch (err) { say(err.message, 'error'); }
+                }));
+                document.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', async () => {
+                    if (!confirm('Xóa đăng ký tư vấn này?')) return;
+                    try { await OT.sendJson('/contact/' + b.dataset.del, 'DELETE'); load(); } catch (err) { say(err.message, 'error'); }
+                }));
+            } catch (err) { say(err.message, 'error'); }
+        }
+        OT.requireAdmin(() => { document.getElementById('content').classList.remove('hidden'); load(); });
+    </script>
+</body>
+</html>

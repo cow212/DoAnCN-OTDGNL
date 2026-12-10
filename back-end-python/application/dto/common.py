@@ -5,8 +5,7 @@ warnings.filterwarnings(
     "ignore", message="The 'validation_alias' attribute", category=UserWarning
 )
 
-from typing import Annotated, Optional
-from pydantic import AliasChoices, Field
+from pydantic import AliasChoices
 
 
 def aliases(name: str) -> AliasChoices:

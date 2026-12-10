@@ -5,90 +5,97 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kho Đề Thi - Ôn Thi ĐGNL</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../js/tailwind-config.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui'] },
-                    colors: { brand: { 50: '#fef2f2', 100: '#fee2e2', 500: '#ef4444', 600: '#dc2626', 700: '#b91c1c' } }
-                }
-            }
-        }
-    </script>
-    <style>body { font-family: 'Inter', sans-serif; }</style>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/theme.css">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23dc2626'/%3E%3Cpath fill='%23fff' d='M12 4l7 4.700-7 4.700-7-4.700zm0 6.700l7 4.300-7 4.700-7-4.300z'/%3E%3C/svg%3E">
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased min-h-screen">
+<body data-page="kho" class="bg-[#f6f7f8] antialiased min-h-screen flex flex-col">
+    <div id="siteHeader"></div>
 
-    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur border-b border-slate-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-                <a href="index.html" class="flex items-center gap-2 font-black text-xl text-brand-700">
-                    <span class="inline-flex w-8 h-8 items-center justify-center rounded-lg bg-brand-600 text-white">
-                        <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M12 2l9 6-9 6-9-6 9-6zm0 8.5l9 5.5-9 6-9-5.5 9-5.5z"/></svg>
-                    </span>
-                    Ôn Thi ĐGNL
-                </a>
-                <nav class="hidden md:flex items-center gap-1 text-sm font-medium">
-                    <a href="kho-de-thi.html" class="px-3 py-2 rounded-lg bg-brand-50 text-brand-600 font-semibold transition">Kho đề thi</a>
-                </nav>
-            </div>
-            <!-- Hệ thống tài khoản thu gọn (dùng chung auth-nav.js) -->
-            <div id="authArea" class="relative flex items-center"></div>
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="flex items-center justify-between gap-3 mb-6">
+            <nav class="text-sm text-slate-500" aria-label="Đường dẫn">
+                <a href="index.html" class="hover:text-brand-600">Trang chủ</a> <span class="mx-1">›</span> <span class="text-brand-600 font-medium">Kho đề thi</span>
+            </nav>
+            <button id="backBtn" type="button" class="shrink-0 px-4 py-2 rounded-full text-sm font-semibold text-brand-600 border border-brand-300 bg-white hover:bg-brand-50 transition">← Quay lại</button>
         </div>
-    </header>
 
-    <main class="pt-20 pb-12 px-4">
-        <div class="max-w-6xl mx-auto space-y-6">
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
-                <h1 class="text-2xl font-black">Kho đề thi</h1>
-                <p class="text-slate-500 text-sm mt-1">Chọn môn để lọc đề thi. Bấm vào bộ đề để bắt đầu làm bài.</p>
+        <div class="page-hero">
+            <img class="bg" src="../assets/img/sv-doi-ban-doc-sach.jpg" alt="">
+            <div class="inner">
+                <div><span class="eyebrow">Luyện đề miễn phí</span><h1>Kho đề thi <span id="setCount" class="text-base font-medium text-red-100"></span></h1><p class="lead">Chọn môn còn yếu, bấm <b>Thi thử</b> để làm có tính giờ hoặc <b>Ôn tập</b> để xem đáp án từng câu.</p></div>
+                <div class="hero-stats"><div class="hero-stat"><b id="khoDone">0</b><span>bộ đề đã làm</span></div><div class="hero-stat"><b id="khoBest">–</b><span>điểm cao nhất</span></div></div>
             </div>
+        </div>
 
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
-                <div id="subjectFilters" class="flex flex-wrap gap-2"></div>
+        <div id="typeFilters" class="flex gap-2 overflow-x-auto no-scrollbar pb-1 mb-4" aria-label="Lọc theo kỳ thi"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-[250px_minmax(0,1fr)] gap-6 items-start">
+            <!-- Danh mục môn: cột trái trên máy tính, thanh cuộn ngang trên điện thoại -->
+            <aside class="min-w-0 lg:sticky lg:top-24 lg:bg-white lg:rounded-2xl lg:border lg:border-brand-100 lg:p-3">
+                <h2 class="hidden lg:flex items-center gap-2 font-semibold px-3 py-2 text-sm">Danh mục môn</h2>
+                <div id="subjectFilters" class="flex lg:flex-col gap-1 overflow-x-auto no-scrollbar pb-1 lg:pb-0"></div>
+            </aside>
+
+            <div class="min-w-0">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                    <h2 id="listTitle" class="text-lg sm:text-xl font-semibold">Tất cả bộ đề</h2>
+                    <div class="relative sm:w-72">
+                        <input id="searchBox" type="search" placeholder="Tìm theo mã hoặc tên đề..." class="field !py-2 !pl-10 text-sm" aria-label="Tìm theo mã hoặc tên đề">
+                        <svg viewBox="0 0 24 24" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                    </div>
+                </div>
+                <section id="setList" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+                    <p class="text-slate-500 text-sm">Đang tải danh sách bộ đề...</p>
+                </section>
             </div>
-
-            <section id="setList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                <p class="text-slate-500 text-sm">Đang tải danh sách bộ đề...</p>
-            </section>
         </div>
     </main>
 
+    <div id="siteFooter"></div>
+    <script src="../js/layout.js"></script>
     <script>
         if (!localStorage.getItem('user')) { window.location.href = 'login.html'; }
-        const API_BASE_URL = "http://localhost:8000/api";
+        const API_BASE_URL = OT.API;
 
         let allQuestions = [];
-        let activeSubject = 'all';
-
-        function escapeHtml(text) {
-            return String(text).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-        }
+        const examInfo = {};
+        const params = new URLSearchParams(window.location.search);
+        let activeSubject = params.get('subject') || 'Tất cả';
+        let keyword = '';
+        let activeType = (params.get('loai') || '').toUpperCase();
+        if (!OT.EXAMS[activeType]) activeType = '';
+        const infoOf = code => examInfo[code.toLowerCase()];
+        const typeOf = code => (infoOf(code) || {}).ExamType || 'CD';
 
         function subjectOf(q) {
             return (q.SubjectCategory || '').trim() || 'Chung';
         }
 
-        function buildSubjects() {
-            return ['Tất cả', 'Toán', 'Ngữ văn', 'Tiếng Anh', 'Vật lý', 'Hóa học', 'Địa lý', 'Lịch sử'];
+        function setsOf(subject) {
+            const qs = subject === 'Tất cả' ? allQuestions : allQuestions.filter(q => subjectOf(q) === subject);
+            return OT.groupSets(qs).filter(x => !activeType || typeOf(x.code) === activeType);
         }
 
-        function filteredQuestions() {
-            if (activeSubject === 'all' || activeSubject === 'Tất cả') return allQuestions;
-            return allQuestions.filter(q => subjectOf(q) === activeSubject);
+        function renderTypeFilters() {
+            const box = document.getElementById('typeFilters');
+            box.innerHTML = ['', 'HSA', 'VACT', 'TSA', 'SPT', 'CD'].map(k => `<button type="button" data-type="${k}" class="shrink-0 px-4 py-2 rounded-full text-sm font-bold transition ${k === activeType ? 'bg-accent-500 text-white' : 'bg-white text-slate-700 border border-slate-200 hover:text-accent-600'}">${k ? OT.EXAMS[k].menu : 'Mọi kỳ thi'}</button>`).join('');
+            box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+                activeType = b.dataset.type;
+                renderTypeFilters(); renderFilters(); renderSetList();
+            }));
         }
 
         function renderFilters() {
             const container = document.getElementById('subjectFilters');
-            const subjects = buildSubjects();
+            const subjects = ['Tất cả'].concat(OT.SUBJECTS.map(s => s[0]));
             container.innerHTML = subjects.map(s => {
                 const active = s === activeSubject;
-                return `<button type="button" data-subject="${escapeHtml(s)}" class="subject-btn px-4 py-2 rounded-full text-sm font-bold transition ${active ? 'bg-brand-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-brand-50 hover:text-brand-600'}">${escapeHtml(s)}</button>`;
+                return `<button type="button" data-subject="${OT.esc(s)}" class="subject-btn shrink-0 flex items-center justify-between gap-3 px-4 lg:px-3 py-2 rounded-full lg:rounded-xl text-sm font-medium text-left transition ${active ? 'bg-brand-600 text-white' : 'bg-white lg:bg-transparent text-slate-600 border border-slate-200 lg:border-0 hover:bg-brand-50 hover:text-brand-600'}"><span>${OT.esc(s)}</span><span class="text-xs ${active ? 'text-brand-100' : 'text-slate-400'}">${setsOf(s).length}</span></button>`;
             }).join('');
-
             container.querySelectorAll('.subject-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     activeSubject = btn.getAttribute('data-subject');
@@ -100,71 +107,73 @@
 
         function renderSetList() {
             const container = document.getElementById('setList');
-            const qs = filteredQuestions();
-            const groups = new Map();
-            for (const q of qs) {
-                const code = (q.ExamCode || '').trim() || 'Bộ đề chung';
-                if (!groups.has(code)) groups.set(code, []);
-                groups.get(code).push(q);
-            }
+            const sets = setsOf(activeSubject).filter(s => (s.code + ' ' + ((infoOf(s.code) || {}).Title || '')).toLowerCase().includes(keyword));
+            document.getElementById('setCount').textContent = '(' + sets.length + ' bộ đề)';
 
-            if (!groups.size) {
-                container.innerHTML = `
-                    <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm">
-                        <p class="text-slate-500 text-sm">Chưa có dữ liệu.</p>
-                    </div>
-                `;
+            document.getElementById('listTitle').textContent = (activeSubject === 'Tất cả' ? 'Tất cả bộ đề' : 'Bộ đề môn ' + activeSubject) + (activeType ? ' · ' + OT.EXAMS[activeType].menu : '');
+
+            if (!sets.length) {
+                container.innerHTML = `<div class="card p-6 sm:col-span-2 xl:col-span-3 text-center"><p class="text-slate-500 text-sm">${keyword ? 'Không tìm thấy bộ đề phù hợp.' : 'Môn này chưa có đề thi. Quản trị viên sẽ cập nhật đề sau.'}</p></div>`;
                 return;
             }
 
-            const subjectParam = (activeSubject !== 'all' && activeSubject !== 'Tất cả')
-                ? '?subject=' + encodeURIComponent(activeSubject)
-                : '';
-
-            container.innerHTML = [...groups.entries()].map(([code, items]) => {
-                const isCommon = code === 'Bộ đề chung';
-                const count = items.length;
-                const examParam = isCommon ? '' : '&examCode=' + encodeURIComponent(code);
-                const href = 'exam.html' + (subjectParam ? subjectParam + examParam : (examParam ? '?' + examParam.substring(1) : ''));
-                const title = isCommon
-                    ? (activeSubject === 'all' || activeSubject === 'Tất cả' ? 'Bộ đề tổng hợp ĐGNL' : 'Bộ đề ' + activeSubject)
-                    : 'Bộ đề: ' + code;
-                const subtitle = isCommon
-                    ? 'Gồm ' + count + ' câu hỏi thuộc môn ' + (activeSubject === 'all' || activeSubject === 'Tất cả' ? 'Tất cả các môn' : activeSubject) + '.'
-                    : 'Mã đề: ' + code + ' - Gồm ' + count + ' câu hỏi.';
+            const seen = {};
+            container.innerHTML = sets.map(s => {
+                const info = infoOf(s.code);
+                const subject = activeSubject === 'Tất cả' && info && info.SubjectCategory ? info.SubjectCategory : s.subject;
+                const n = (seen[subject] = (seen[subject] || 0) + 1) - 1;
+                const isCommon = s.code === 'Bộ đề chung';
+                const query = new URLSearchParams();
+                if (activeSubject !== 'Tất cả') query.set('subject', activeSubject);
+                if (!isCommon) query.set('examCode', s.code);
+                const qs = query.toString();
+                const best = OT.bestOf(s.code);
+                const kind = typeOf(s.code);
+                const title = info && info.Title && info.Title !== s.code ? info.Title : '';
                 return `
-                    <div class="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm hover:shadow-md transition">
-                        <div class="flex items-center justify-between mb-3">
-                            <span class="px-3 py-1 rounded-full text-xs font-bold ${count > 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-200 text-slate-500'}">${count > 0 ? 'Sẵn sàng' : 'Chưa có dữ liệu'}</span>
-                            <span class="text-2xl">📘</span>
+                    <div class="set-card flex-col">
+                        <div class="cover-wrap">${OT.cover(subject, n)}${best ? '<span class="cover-flag">✓ Đã làm</span>' : kind !== 'CD' ? `<span class="cover-flag new">${OT.esc((OT.EXAMS[kind] || {}).tat || kind)}</span>` : ''}<div class="cover-meta"><span>${s.count} câu</span>${info ? `<span>${info.DurationMinutes} phút</span>` : ''}</div></div>
+                        <h3 class="font-semibold text-lg mt-4 mb-1 break-words">${OT.esc(s.code)}</h3>
+                        ${title ? `<p class="text-sm font-medium text-slate-700 -mt-0.5 mb-1">${OT.esc(title)}</p>` : ''}
+                        <p class="text-sm text-slate-600 mb-3">Môn ${OT.esc(subject)} · ${s.count} câu${info ? ' · ' + info.DurationMinutes + ' phút' : ''}${info && info.IsTrial ? ' · <span class="font-bold text-accent-600">thi thử miễn phí</span>' : ''}</p>
+                        ${best ? `<div class="mb-4"><div class="flex justify-between gap-2 text-xs text-slate-600 mb-1"><span>Điểm cao nhất của bạn (${best.times} lần làm)</span><b class="text-brand-600">${best.score}%</b></div><div class="meter"><i style="width:${Number(best.score) || 0}%"></i></div></div>` : '<p class="text-xs text-slate-400 mb-4">Bạn chưa làm bộ đề này</p>'}
+                        <div class="mt-auto grid grid-cols-2 gap-2">
+                            <a href="exam.html${qs ? '?' + qs : ''}" title="Tính giờ, nộp bài để chấm điểm và lưu lịch sử" class="text-center px-3 py-2 rounded-full text-sm text-white font-semibold bg-brand-600 hover:bg-brand-700 transition">Thi thử</a>
+                            <a href="exam.html?${qs ? qs + '&' : ''}mode=on-tap" title="Chọn đáp án là biết đúng sai và xem lời giải ngay" class="text-center px-3 py-2 rounded-full text-sm font-semibold text-brand-600 border border-brand-300 hover:bg-brand-50 transition">Ôn tập</a>
                         </div>
-                        <h3 class="font-bold text-lg text-slate-800 mb-1">${title}</h3>
-                        <p class="text-sm text-slate-500 mb-4">${subtitle}</p>
-                        <a href="${href}" class="block text-center w-full py-2.5 rounded-xl text-white font-bold ${count > 0 ? 'bg-brand-600 hover:bg-brand-700 shadow-sm' : 'bg-slate-300 pointer-events-none'} transition">
-                            Làm bài ngay
-                        </a>
-                    </div>
-                `;
+                    </div>`;
             }).join('');
         }
 
+        document.getElementById('searchBox').addEventListener('input', e => {
+            keyword = e.target.value.trim().toLowerCase();
+            renderSetList();
+        });
+        if (params.get('focus') === 'search') document.getElementById('searchBox').focus();
 
         async function init() {
             try {
-                const res = await fetch(`${API_BASE_URL}/Questions`);
+                const res = await fetch(`${API_BASE_URL}/Questions?brief=true`);
                 if (!res.ok) throw new Error("Không thể tải danh sách đề thi.");
                 allQuestions = await res.json();
-                activeSubject = 'Tất cả';
+                // Thông tin bộ đề (tên, thời gian làm bài) lấy từ bảng Exams.
+                try { (await OT.api('/Exams')).forEach(e => { examInfo[e.ExamCode.toLowerCase()] = e; }); } catch (e) { /* vẫn hiện bộ đề theo câu hỏi */ }
+                const done = await OT.loadHistory();
+                document.getElementById('khoDone').textContent = new Set(done.map(r => r.ExamCode)).size;
+                document.getElementById('khoBest').textContent = done.length ? Math.max(...done.map(r => r.ScorePercentage)) + '%' : '–';
+                renderTypeFilters();
                 renderFilters();
                 renderSetList();
             } catch (err) {
-                document.getElementById('setList').innerHTML = `<p class="text-red-600 text-sm">${escapeHtml(err.message)}</p>`;
+                document.getElementById('setList').innerHTML = `<p class="text-red-600 text-sm">${OT.esc(err.message)}</p>`;
             }
         }
 
+        document.getElementById('backBtn').addEventListener('click', () => {
+            window.location.href = 'index.html';
+        });
+
         init();
     </script>
-<script src="stroke-icons.js"></script>
-<script src="auth-nav.js"></script>
 </body>
 </html>

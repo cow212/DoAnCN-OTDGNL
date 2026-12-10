@@ -3,81 +3,45 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Đăng nhập - Ôn Thi ĐGNL</title>
+    <title>Đăng Nhập - Ôn Thi ĐGNL</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../js/tailwind-config.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui'] },
-                    colors: { brand: { 50: '#fef2f2', 100: '#fee2e2', 500: '#ef4444', 600: '#dc2626', 700: '#b91c1c' } }
-                }
-            }
-        }
-    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/theme.css">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23dc2626'/%3E%3Cpath fill='%23fff' d='M12 4l7 4.700-7 4.700-7-4.700zm0 6.700l7 4.300-7 4.700-7-4.300z'/%3E%3C/svg%3E">
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased min-h-screen">
+<body data-page="login" class="bg-brand-50 text-slate-800 antialiased min-h-screen flex flex-col">
 
-    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur border-b border-slate-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-                <a href="index.html" class="flex items-center gap-2 font-black text-xl text-brand-700">
-                    <span class="inline-flex w-8 h-8 items-center justify-center rounded-lg bg-brand-600 text-white">
-                        <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M12 2l9 6-9 6-9-6 9-6zm0 8.5l9 5.5-9 6-9-5.5 9-5.5z"/></svg>
-                    </span>
-                    Ôn Thi ĐGNL
-                </a>
-                <nav class="hidden md:flex items-center gap-1 text-sm font-medium">
-                    <a href="index.html#kho-de-thi" class="px-3 py-2 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">Kho đề thi</a>
-                </nav>
-            </div>
-            <!-- Đã bỏ nút "Đăng ký" ở header — thay bằng hệ thống tài khoản thu gọn (auth-nav.js) -->
-            <div id="authArea" class="relative flex items-center"></div>
-        </div>
-    </header>
+    <div id="siteHeader"></div>
 
-    <main class="min-h-screen pt-24 pb-12 px-4 flex items-center justify-center">
-        <div class="w-full max-w-md bg-white rounded-2xl shadow-lg border border-slate-100 p-8">
-            <div class="text-center mb-6">
-                <!-- Icon tốt nghiệp nét mảnh (không nền đặc, không emoji) -->
-                <div class="w-14 h-14 mx-auto mb-3 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-center text-[#656d76]">
-                    <span data-icon="graduation-cap" data-cls="w-6 h-6"></span>
+    <main class="flex-1 py-10 px-4 flex items-center justify-center">
+        <div class="w-full max-w-5xl grid lg:grid-cols-2 bg-white rounded-3xl shadow-xl overflow-hidden">
+            <aside class="relative hidden lg:block min-h-[34rem]">
+                <img src="../assets/img/sv-doc-sach-thu-vien.jpg" alt="Nữ sinh Việt Nam đọc sách ở thư viện" class="absolute inset-0 w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-900/85 via-slate-900/25 to-transparent"></div>
+                <div class="absolute inset-x-0 bottom-0 p-8 text-white">
+                    <p class="text-2xl font-bold leading-snug">Ôn đúng đề, làm quen giờ thi</p>
+                    <p class="text-sm text-white/80 mt-2">Đăng nhập để thi thử có đếm giờ, lưu điểm và xem lại từng câu đã làm.</p>
                 </div>
-                <h1 class="text-2xl font-black">Đăng nhập</h1>
+            </aside>
+            <div class="p-6 sm:p-10 lg:p-12 self-center">
+            <div class="text-center mb-6">
+                <h1 class="text-2xl font-semibold">Đăng nhập</h1>
                 <p class="text-slate-500 text-sm mt-1">Chào mừng bạn quay trở lại hệ thống ôn thi ĐGNL.</p>
             </div>
 
             <form id="loginForm" class="space-y-4">
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-1">Tên đăng nhập</label>
-                    <div class="relative">
-                        <!-- Icon người nét mảnh, 18px, căn giữa dọc -->
-                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#656d76] pointer-events-none"
-                              data-icon="user" data-cls="w-[18px] h-[18px]"></span>
-                        <input id="loginUsername" type="text" required placeholder="Nhập username..."
-                               class="w-full pl-11 pr-4 py-3 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-4 focus:ring-brand-100 transition outline-none">
-                    </div>
+                    <input id="loginUsername" type="text" required placeholder="Nhập username..." class="field">
                 </div>
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-1">Mật khẩu</label>
-                    <div class="relative">
-                        <!-- Icon ổ khóa nét mảnh, 18px, căn giữa dọc -->
-                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#656d76] pointer-events-none"
-                              data-icon="lock" data-cls="w-[18px] h-[18px]"></span>
-                        <input id="loginPassword" type="password" required placeholder="Nhập mật khẩu..."
-                               class="w-full pl-11 pr-11 py-3 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-4 focus:ring-brand-100 transition outline-none">
-                        <!-- Con mắt hiện/ẩn mật khẩu -->
-                        <button type="button" data-eye="loginPassword" title="Hiện mật khẩu" aria-label="Hiện mật khẩu"
-                                class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition focus:outline-none">
-                            <span data-eye-on class="inline-flex"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span>
-                            <span data-eye-off class="hidden inline-flex"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></span>
-                        </button>
-                    </div>
+                    <input id="loginPassword" data-password type="password" required placeholder="Nhập mật khẩu..." class="field">
                 </div>
-                <button type="submit" class="w-full py-3 rounded-xl text-white font-bold bg-brand-600 hover:bg-brand-700 shadow-md transition">Đăng nhập</button>
+                <button type="submit" class="w-full py-3 rounded-full text-white font-semibold bg-brand-600 hover:bg-brand-700 shadow-md transition">Đăng Nhập</button>
             </form>
 
             <p id="message" class="mt-4 text-center text-sm font-medium min-h-[20px]"></p>
@@ -91,88 +55,40 @@
                 Chưa có tài khoản?
                 <a href="register.html" class="text-brand-600 font-bold hover:underline">Đăng ký ngay</a>
             </div>
+            </div>
         </div>
     </main>
+    <div id="siteFooter"></div>
 
     <!-- Modal đổi mật khẩu -->
     <div id="changePwdModal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
         <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-100 p-6">
-            <h3 class="text-xl font-black mb-1">Đổi mật khẩu</h3>
-            <p class="text-sm text-slate-500 mb-4">Nhập thông tin tài khoản và mật khẩu mới (có số & ký tự đặc biệt).</p>
+            <h3 class="text-xl font-semibold mb-1">Đổi mật khẩu</h3>
+            <p class="text-sm text-slate-500 mb-4">Nhập thông tin tài khoản và mật khẩu mới (ít nhất 8 ký tự, có số và ký tự đặc biệt).</p>
             <div class="space-y-3">
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-1">Tên đăng nhập</label>
-                    <div class="relative">
-                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#656d76] pointer-events-none"
-                              data-icon="user" data-cls="w-[18px] h-[18px]"></span>
-                        <input id="cpUsername" type="text" placeholder="Username của bạn"
-                               class="w-full pl-11 pr-4 py-3 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-4 focus:ring-brand-100 transition outline-none">
-                    </div>
+                    <input id="cpUsername" type="text" placeholder="Username của bạn" class="field">
                 </div>
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-1">Mật khẩu cũ</label>
-                    <div class="relative">
-                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#656d76] pointer-events-none"
-                              data-icon="unlock" data-cls="w-[18px] h-[18px]"></span>
-                        <input id="cpOldPassword" type="password" placeholder="Mật khẩu hiện tại"
-                               class="w-full pl-11 pr-11 py-3 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-4 focus:ring-brand-100 transition outline-none">
-                        <button type="button" data-eye="cpOldPassword" title="Hiện mật khẩu" aria-label="Hiện mật khẩu"
-                                class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition focus:outline-none">
-                            <span data-eye-on class="inline-flex"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span>
-                            <span data-eye-off class="hidden inline-flex"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></span>
-                        </button>
-                    </div>
+                    <input id="cpOldPassword" data-password type="password" placeholder="Mật khẩu hiện tại" class="field">
                 </div>
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-1">Mật khẩu mới</label>
-                    <div class="relative">
-                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#656d76] pointer-events-none"
-                              data-icon="lock" data-cls="w-[18px] h-[18px]"></span>
-                        <input id="cpNewPassword" type="password" placeholder="Mật khẩu mới"
-                               class="w-full pl-11 pr-11 py-3 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-4 focus:ring-brand-100 transition outline-none">
-                        <button type="button" data-eye="cpNewPassword" title="Hiện mật khẩu" aria-label="Hiện mật khẩu"
-                                class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition focus:outline-none">
-                            <span data-eye-on class="inline-flex"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span>
-                            <span data-eye-off class="hidden inline-flex"><svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></span>
-                        </button>
-                    </div>
+                    <input id="cpNewPassword" data-password type="password" placeholder="Mật khẩu mới" class="field">
                 </div>
             </div>
             <p id="cpMessage" class="mt-3 text-center text-sm font-medium min-h-[20px]"></p>
             <div class="mt-4 flex gap-3">
-                <button id="closeChangePwd" type="button" class="flex-1 py-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-600 font-bold hover:bg-slate-100 transition">Hủy</button>
-                <button id="submitChangePwd" type="button" class="flex-[2] py-3 rounded-xl text-white font-bold bg-brand-600 hover:bg-brand-700 shadow-md transition">Xác Nhận Đổi</button>
+                <button id="closeChangePwd" type="button" class="flex-1 py-3 rounded-full border border-slate-200 bg-slate-50 text-slate-600 font-semibold hover:bg-slate-100 transition">Hủy</button>
+                <button id="submitChangePwd" type="button" class="flex-[2] py-3 rounded-full text-white font-semibold bg-brand-600 hover:bg-brand-700 shadow-md transition">Xác Nhận Đổi</button>
             </div>
         </div>
     </div>
 
+    <script src="../js/layout.js"></script>
     <script>
-        const API_BASE_URL = "http://localhost:8000/api";
-
-        async function apiRequest(endpoint, method = "GET", data = null) {
-            const options = {
-                method: method,
-                headers: { "Content-Type": "application/json" }
-            };
-            if (data) options.body = JSON.stringify(data);
-
-            const response = await fetch(`${API_BASE_URL}/${endpoint}`, options);
-            if (!response.ok) {
-                const errorText = await response.text();
-                throw new Error(errorText || "Đã có lỗi xảy ra từ máy chủ.");
-            }
-            const contentType = response.headers.get("content-type");
-            if (contentType && contentType.includes("application/json")) return await response.json();
-            return await response.text();
-        }
-
-        function setMessage(el, text, type) {
-            if (!el) return;
-            el.textContent = text;
-            el.className = "mt-4 text-center text-sm font-medium min-h-[20px] " +
-                (type === "error" ? "text-red-600" : type === "success" ? "text-emerald-600" : "text-brand-600");
-        }
-
         const msg = document.getElementById('message');
 
         document.getElementById('loginForm').addEventListener('submit', async (e) => {
@@ -180,21 +96,26 @@
             const username = document.getElementById('loginUsername').value;
             const password = document.getElementById('loginPassword').value;
 
-            setMessage(msg, "Đang đăng nhập...", "info");
+            OT.setMessage(msg, "Đang đăng nhập...", "info");
 
             try {
-                const res = await apiRequest('Auth/login', 'POST', { username, password });
-                setMessage(msg, "Đăng nhập thành công! Đang chuyển hướng...", "success");
+                const res = await OT.authRequest('Auth/login', 'POST', { username, password });
+                OT.setMessage(msg, "Đăng nhập thành công! Đang chuyển hướng...", "success");
                 localStorage.setItem('user', JSON.stringify(res));
                 setTimeout(() => {
-                    if (String(res.Role || '').toLowerCase() === 'admin') {
+                    // ?next= đưa người dùng về đúng đề đang chọn; chỉ nhận tên trang trong hệ thống (không nhận địa chỉ ngoài).
+                    const next = new URLSearchParams(location.search).get('next') || '';
+                    if (/^(exam|kho-de-thi|ky-thi|lich-su|xem-lai)\.html([?#].*)?$/.test(next)) {
+                        window.location.href = next;
+                    } else if (String(res.Role || '').toLowerCase() === 'admin') {
                         window.location.href = 'admin.html';
                     } else {
-                        window.location.href = 'index.html';
+                        // Học sinh đăng nhập xong vào thẳng Kho đề thi để chọn bộ đề và làm bài
+                        window.location.href = 'kho-de-thi.html';
                     }
                 }, 1000);
             } catch (err) {
-                setMessage(msg, err.message || "Sai tên đăng nhập hoặc mật khẩu!", "error");
+                OT.setMessage(msg, err.message || "Sai tên đăng nhập hoặc mật khẩu!", "error");
             }
         });
 
@@ -222,26 +143,24 @@
             const newPassword = document.getElementById('cpNewPassword').value;
 
             if (!username || !oldPassword || !newPassword) {
-                setMessage(cpMsg, "Vui lòng nhập đầy đủ thông tin.", "error");
+                OT.setMessage(cpMsg, "Vui lòng nhập đầy đủ thông tin.", "error");
                 return;
             }
 
-            setMessage(cpMsg, "Đang xử lý...", "info");
+            OT.setMessage(cpMsg, "Đang xử lý...", "info");
             try {
-                const res = await apiRequest('Auth/change-password', 'POST', { username, oldPassword, newPassword });
-                setMessage(cpMsg, (typeof res === "string" ? res : (res.Message || "Đổi mật khẩu thành công!")), "success");
+                const res = await OT.authRequest('Auth/change-password', 'POST', { username, oldPassword, newPassword });
+                OT.setMessage(cpMsg, (typeof res === "string" ? res : (res.Message || "Đổi mật khẩu thành công!")), "success");
                 setTimeout(closeModal, 1500);
             } catch (err) {
-                setMessage(cpMsg, err.message || "Đổi mật khẩu thất bại!", "error");
+                OT.setMessage(cpMsg, err.message || "Đổi mật khẩu thất bại!", "error");
             }
         });
 
         document.getElementById('forgotBtn').addEventListener('click', () => {
-            alert('Vui lòng dùng chức năng "Đổi mật khẩu" nếu biết mật khẩu cũ.');
+            alert('Quên mật khẩu: hãy liên hệ quản trị viên. Quản trị viên vào Quản trị → Người dùng, bấm "Cấp mật khẩu tạm" '
+                + 'cho tài khoản của bạn; bạn đăng nhập bằng mật khẩu tạm rồi dùng "Đổi mật khẩu" để đặt mật khẩu mới.');
         });
     </script>
-<script src="stroke-icons.js"></script>
-<script src="auth-nav.js"></script>
-<script src="password-eye.js"></script>
 </body>
 </html>

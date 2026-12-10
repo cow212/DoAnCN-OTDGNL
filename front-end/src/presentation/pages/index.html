@@ -3,222 +3,378 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ôn Thi ĐGNL - Ôn thi ĐGNL</title>
+    <title>Luyện đề miễn phí - Ôn thi Đánh giá năng lực, Đánh giá tư duy</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../js/tailwind-config.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/theme.css">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23dc2626'/%3E%3Cpath fill='%23fff' d='M12 4l7 4.700-7 4.700-7-4.700zm0 6.700l7 4.300-7 4.700-7-4.300z'/%3E%3C/svg%3E">
+</head>
+<body data-page="index" class="bg-[#f6f7f8] antialiased">
+    <div id="siteHeader"></div>
+
+    <main>
+        <!-- Phần đầu: giới thiệu và ảnh nữ sinh Việt Nam ôn bài -->
+        <section class="exam-hero">
+            <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-20 lg:pt-14 lg:pb-24 grid lg:grid-cols-[1.1fr_1fr] gap-10 items-center">
+                <div>
+                    <span class="free-badge">Luyện đề miễn phí 100%</span>
+                    <h1 class="mt-4">Luyện thi đánh giá năng lực, đánh giá tư duy</h1>
+                    <p class="mt-4 text-red-50 text-lg max-w-xl leading-relaxed">Luyện tập không thu phí với <b id="statQuestions" class="text-white">–</b> câu hỏi và <b id="statSets" class="text-white">–</b> bộ đề thuộc <b id="statSubjects" class="text-white">–</b> môn: trắc nghiệm, đúng/sai, trả lời ngắn, tự luận. Nộp bài là biết điểm, AI hỗ trợ chấm tự luận.</p>
+
+                    <!-- Khi chưa đăng nhập -->
+                    <div id="guestActions" class="mt-7 flex flex-wrap gap-3">
+                        <a href="ky-thi.html?loai=SPT#thi-thu" class="btn-orange">Thi thử miễn phí ngay</a>
+                        <a href="register.html" class="px-6 py-3 rounded-full font-bold border-2 border-white/70 hover:bg-white/10 transition">Tạo tài khoản miễn phí</a>
+                    </div>
+                    <!-- Khi đã đăng nhập -->
+                    <div id="userActions" class="hidden mt-7 flex-col sm:flex-row sm:items-center gap-3">
+                        <p>Xin chào <b id="welcomeName"></b></p>
+                        <a id="goExamBtn" href="kho-de-thi.html" class="btn-orange !py-2.5 !px-5 text-sm">Vào kho đề thi</a>
+                        <a id="goAdminBtn" href="admin.html" class="hidden px-5 py-2.5 rounded-full text-sm font-bold text-brand-700 bg-white hover:bg-brand-50 transition text-center">Vào trang quản trị</a>
+                        <button id="heroLogoutBtn" type="button" class="px-5 py-2.5 rounded-full text-sm font-bold border-2 border-white/70 hover:bg-white/10 transition">Đăng xuất</button>
+                    </div>
+                </div>
+                <img src="../assets/img/sv-nhom-ao-dai.jpg" alt="Nhóm nữ sinh Việt Nam mặc áo dài cùng xem bài" class="hero-photo">
+            </div>
+        </section>
+
+        <!-- Dải số liệu lấy từ API -->
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 -mt-9 relative z-10">
+            <div class="stat-band">
+                <div><b id="bandQuestions">–</b><span>câu hỏi, 4 dạng câu</span></div>
+                <div><b id="bandSets">–</b><span>bộ đề luyện thi</span></div>
+                <div><b id="bandSubjects">–</b><span>môn học</span></div>
+                <div><b>0 đ</b><span>chi phí luyện đề</span></div>
+            </div>
+        </div>
+
+        <!-- Chọn kỳ thi -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14">
+            <h2 class="section-title text-center mb-2">Chọn kỳ thi bạn đang ôn</h2>
+            <p class="text-center text-slate-600 mb-7">Mỗi kỳ thi có bài giới thiệu, cấu trúc đề, đề luyện miễn phí và sách tham khảo.</p>
+            <div id="examCards" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+        </section>
+
+        <!-- Ba bước ôn thi, mỗi bước một ảnh -->
+        <section data-reveal class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl sm:text-4xl font-semibold mb-3"><span class="title-accent">Ôn thi</span> <span class="title-blue">chỉ với 3 bước</span></h2>
+                <p class="text-slate-600">Từ chọn đề đến xem lời giải, tất cả trên một trang web.</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-6">
+                <a href="kho-de-thi.html" data-require-auth class="step-card"><img src="../assets/img/sv-may-tinh.jpg" alt="Nữ sinh Việt Nam chọn đề trên máy tính" loading="lazy"><div><span class="step-num">1</span><h3 class="text-xl font-semibold">Chọn bộ đề</h3><p class="text-sm text-slate-100 mt-1">Lọc theo môn, tìm theo mã đề, xem trước số câu và thời gian làm bài.</p></div></a>
+                <a href="kho-de-thi.html" data-require-auth class="step-card"><img src="../assets/img/sv-lam-bai-trong-lop.jpg" alt="Nữ sinh Việt Nam đang làm bài trong lớp" loading="lazy"><div><span class="step-num">2</span><h3 class="text-xl font-semibold">Làm bài có tính giờ</h3><p class="text-sm text-slate-100 mt-1">Máy chủ giữ giờ, hết giờ tự nộp; hoặc chọn chế độ ôn tập từng câu.</p></div></a>
+                <a href="lich-su.html" data-require-auth class="step-card"><img src="../assets/img/sv-doi-ban-doc-sach.jpg" alt="Đôi bạn học sinh Việt Nam cùng xem lại bài" loading="lazy"><div><span class="step-num">3</span><h3 class="text-xl font-semibold">Xem lời giải, theo dõi</h3><p class="text-sm text-slate-100 mt-1">Xem lại từng câu, thống kê theo môn và bảng thành tích.</p></div></a>
+            </div>
+        </section>
+
+        <!-- Khóa ôn theo môn: mỗi môn một ảnh minh họa -->
+        <section id="khoa-on" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl sm:text-4xl font-semibold mb-3"><span class="title-accent">Khóa ôn</span> <span class="title-blue">theo môn</span></h2>
+                <p class="text-slate-600 max-w-2xl mx-auto">8 môn của kỳ thi, mỗi môn có nhiều bộ đề với thời gian làm bài riêng, đáp án và lời giải chi tiết.</p>
+            </div>
+            <div id="courseGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <p class="text-slate-500 text-sm">Đang tải các môn học...</p>
+            </div>
+        </section>
+
+        <!-- Kho đề theo môn -->
+        <section class="relative pt-6 pb-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-6">
+                    <h2 class="text-3xl sm:text-4xl font-semibold mb-3"><span class="title-accent">Bộ đề</span> <span class="title-blue">nổi bật</span></h2>
+                    <p class="text-slate-600">Chọn môn để xem nhanh các bộ đề, bấm vào bộ đề để làm bài ngay.</p>
+                </div>
+                <div id="homeTabs" class="relative z-10 flex md:justify-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-6"></div>
+            </div>
+            <div class="bg-wave pt-16 pb-14 -mt-10">
+                <div id="homeSets" class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <p class="text-slate-500 text-sm">Đang tải danh sách bộ đề...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Lý do chọn -->
+        <section data-reveal class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl sm:text-4xl font-semibold mb-3"><span class="title-accent">Tại sao bạn nên chọn</span> <span class="title-blue">Ôn Thi ĐGNL?</span></h2>
+                <p class="text-slate-800">Ôn đúng môn, làm đúng đề, thấy rõ mình tiến bộ qua từng bộ đề cùng Ôn Thi ĐGNL</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="card-soft !p-0 overflow-hidden">
+                    <img src="../assets/img/sv-hoc-tieng-anh.jpg" alt="Học sinh Việt Nam ôn môn Tiếng Anh" class="why-photo" loading="lazy">
+                    <div class="p-7">
+                        <h3 class="text-xl font-semibold mb-2">Luyện đề đúng môn</h3>
+                        <p class="text-slate-800 leading-relaxed">Chọn môn còn yếu, tìm nhanh bộ đề theo mã đề và tập trung ôn đúng phần bạn cần.</p>
+                    </div>
+                </div>
+                <div class="card-soft !p-0 overflow-hidden">
+                    <img src="../assets/img/sv-doi-ban-san-truong.jpg" alt="Hai nữ sinh áo dài ôn bài ngoài sân trường" class="why-photo" loading="lazy">
+                    <div class="p-7">
+                        <h3 class="text-xl font-semibold mb-2">Hiểu rõ từng câu</h3>
+                        <p class="text-slate-800 leading-relaxed">Nộp bài là biết điểm ngay, xem đáp án đúng và lời giải để không lặp lại lỗi sai.</p>
+                    </div>
+                </div>
+                <div class="card-soft !p-0 overflow-hidden">
+                    <img src="../assets/img/sv-tung-mu-tot-nghiep.jpg" alt="Sinh viên Việt Nam tung mũ ngày tốt nghiệp" class="why-photo" loading="lazy">
+                    <div class="p-7">
+                        <h3 class="text-xl font-semibold mb-2">Theo dõi thành tích</h3>
+                        <p class="text-slate-800 leading-relaxed">Lưu điểm cao nhất của từng bộ đề, so sức trên bảng thành tích để có thêm động lực ôn tập.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sách ôn thi -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12" id="bookShelf"></section>
+
+        <!-- Bảng thành tích -->
+        <section id="bang-thanh-tich" data-reveal class="relative py-14 confetti-bg">
+            <div class="relative max-w-4xl mx-auto px-4 sm:px-6">
+                <div class="text-center mb-6">
+                    <h2 class="text-3xl sm:text-4xl font-semibold mb-3"><span class="title-accent">Bảng</span> <span class="title-blue">thành tích</span></h2>
+                    <p class="text-slate-700 text-sm">Điểm cao nhất theo từng bộ đề, lấy từ lịch sử làm bài lưu trong CSDL (gồm kết quả mẫu của các tài khoản thử hs_*).</p>
+                </div>
+                <div id="lbTabs" class="flex md:justify-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-4"></div>
+                <div id="leaderboard" class="rounded-3xl bg-white border-2 border-brand-200 p-5 sm:p-8 shadow-sm"></div>
+            </div>
+        </section>
+
+        <!-- Tin tức -->
+        <section id="tin-tuc" data-reveal class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl sm:text-4xl font-semibold mb-3"><span class="title-accent">Tin tức</span> <span class="title-blue">ôn thi</span></h2>
+                <p class="text-slate-700">Tin mới về kỳ thi và kinh nghiệm ôn các môn, tóm tắt từ báo chí. Bấm vào thẻ để đọc bài gốc.</p>
+            </div>
+            <div id="newsList" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <p class="text-slate-500 text-sm">Đang tải tin tức...</p>
+            </div>
+        </section>
+        <!-- Dải kêu gọi thi thử -->
+        <section class="relative overflow-hidden">
+            <img src="../assets/img/sv-le-tot-nghiep-hn.jpg" alt="Sinh viên Hà Nội trong lễ tốt nghiệp" class="absolute inset-0 w-full h-full object-cover" loading="lazy">
+            <div class="absolute inset-0 bg-gradient-to-r from-brand-800/90 via-brand-700/70 to-brand-600/25"></div>
+            <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 grid md:grid-cols-[1fr_auto] items-center gap-6 text-white">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold">Làm quen áp lực phòng thi trước ngày thi thật, hoàn toàn miễn phí</h2>
+                    <p class="mt-2 text-white/85 max-w-2xl">Chế độ thi thử đếm giờ theo máy chủ, hết giờ tự nộp bài; kết quả lưu vào lịch sử để bạn xem lại từng câu và theo dõi tiến bộ.</p>
+                </div>
+                <a href="kho-de-thi.html" data-require-auth class="justify-self-start md:justify-self-end px-7 py-3 rounded-full bg-white text-brand-700 font-semibold hover:bg-brand-50 shadow-md transition">Vào thi thử</a>
+            </div>
+        </section>
+    </main>
+
+    <div id="siteFooter"></div>
+    <script src="../js/layout.js"></script>
     <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui'] },
-                    colors: {
-                        brand: { 50: '#fef2f2', 100: '#fee2e2', 500: '#ef4444', 600: '#dc2626', 700: '#b91c1c' },
-                    }
-                }
+        const API_BASE_URL = OT.API;
+        const _u = OT.user();
+
+        // Hiển thị theo trạng thái đăng nhập
+        if (_u) {
+            const ua = document.getElementById('userActions');
+            ua.classList.remove('hidden'); ua.classList.add('flex');
+            document.getElementById('welcomeName').textContent = _u.FullName || _u.Username || '';
+            if (OT.isAdmin()) document.getElementById('goAdminBtn').classList.remove('hidden');
+            document.getElementById('guestActions').classList.add('hidden');
+        }
+        document.getElementById('heroLogoutBtn').addEventListener('click', OT.logout);
+
+        let allSets = [];
+        let allQuestions = [];
+        // Bộ đề của một môn: chỉ tính các câu thuộc môn đó (đề tổng hợp có mặt ở nhiều môn), giống trang Kho đề.
+        const setsOf = mon => OT.groupSets(allQuestions.filter(q => (q.SubjectCategory || '').trim() === mon));
+        let activeTab = OT.SUBJECTS[0][0];
+
+        function renderTabs() {
+            const box = document.getElementById('homeTabs');
+            box.innerHTML = OT.SUBJECTS.map(s => {
+                const on = s[0] === activeTab;
+                return `<button type="button" data-home-subject="${OT.esc(s[0])}" class="shrink-0 px-6 py-2 rounded-full font-medium transition ${on ? 'text-brand-600 border-2 border-brand-600 bg-white' : 'text-slate-900 border-2 border-transparent hover:text-brand-600'}">${OT.esc(s[0])}</button>`;
+            }).join('');
+            box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+                activeTab = b.getAttribute('data-home-subject');
+                renderTabs(); renderHomeSets();
+            }));
+        }
+
+        function renderHomeSets() {
+            const sets = setsOf(activeTab);
+            const total = sets.reduce((n, s) => n + s.count, 0);
+            const url = c => 'exam.html?subject=' + encodeURIComponent(activeTab) + '&examCode=' + encodeURIComponent(c);
+            const cards = sets.slice(0, 5).map((s, i) => `
+                <a href="${url(s.code)}" data-require-auth class="set-card flex flex-col">
+                    ${OT.cover(s.subject, i)}
+                    <h3 class="font-semibold text-lg px-1 mt-4 break-words">${OT.esc(s.code)}</h3>
+                    <p class="text-right font-semibold text-red-700 mt-auto pt-6 px-1">${s.count} câu hỏi</p>
+                </a>`).join('');
+            document.getElementById('homeSets').innerHTML = sets.length ? `
+                <div class="set-card !p-0 overflow-hidden flex flex-col">
+                    <div class="combo-top">
+                        <div class="flex items-center gap-3 mb-4"><span class="subject-badge !rounded-full">${OT.esc(OT.abbr(activeTab))}</span><h3 class="text-lg font-semibold">Toàn bộ đề môn ${OT.esc(activeTab)}</h3></div>
+                        <p class="text-2xl font-bold">${sets.length} bộ đề</p>
+                        <p class="text-brand-100 mb-5">Tổng cộng ${total} câu hỏi</p>
+                        <a href="kho-de-thi.html?subject=${encodeURIComponent(activeTab)}" data-require-auth class="inline-block px-6 py-2 rounded-full font-semibold bg-white text-brand-700 hover:bg-brand-50 transition">Xem tất cả</a>
+                    </div>
+                </div>${cards}` : '<div class="set-card sm:col-span-2 lg:col-span-3 text-center text-slate-500">Môn này chưa có bộ đề nào.</div>';
+        }
+
+        // Khóa ôn theo môn: ảnh môn học, số bộ đề và số câu lấy từ dữ liệu thật.
+        function renderCourses() {
+            const box = document.getElementById('courseGrid');
+            box.innerHTML = OT.SUBJECTS.map(([mon]) => {
+                const sets = setsOf(mon);
+                const total = sets.reduce((n, x) => n + x.count, 0);
+                return `<a href="kho-de-thi.html?subject=${encodeURIComponent(mon)}" data-require-auth class="course-card">
+                    ${OT.cover(mon)}
+                    <div class="p-5 flex flex-col flex-1">
+                        <h3 class="font-semibold text-lg">Ôn thi môn ${OT.esc(mon)}</h3>
+                        <p class="text-sm text-slate-500 mt-1">${sets.length} bộ đề · ${total} câu hỏi</p>
+                        <span class="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand-600">Vào ôn ngay <span aria-hidden="true">→</span></span>
+                    </div>
+                </a>`;
+            }).join('');
+        }
+
+        let lbRows = [];
+        let lbSubject = 'Tất cả';
+
+        // Bảng thành tích lấy từ CSDL (bảng ExamResults): mỗi người, mỗi bộ đề chỉ giữ điểm cao nhất.
+        async function loadLeaderboard() {
+            const q = lbSubject === 'Tất cả' ? '' : '&subject=' + encodeURIComponent(lbSubject);
+            try {
+                const rows = await (await fetch(`${API_BASE_URL}/Exam/leaderboard?limit=10${q}`)).json();
+                lbRows = rows.map(r => ({ username: String(r.UserId), name: r.Name, code: r.ExamCode, subject: r.SubjectCategory,
+                    correct: r.CorrectCount, total: r.TotalQuestions, score: r.ScorePercentage }));
+            } catch (err) { lbRows = []; }
+            renderLeaderboard();
+        }
+        function leaderboardRows() {
+            return lbRows;
+        }
+
+        function renderLbTabs() {
+            const box = document.getElementById('lbTabs');
+            box.innerHTML = ['Tất cả'].concat(OT.SUBJECTS.map(s => s[0])).map(s => {
+                const on = s === lbSubject;
+                return `<button type="button" data-lb-subject="${OT.esc(s)}" class="shrink-0 px-4 py-1.5 rounded-full text-sm font-medium transition ${on ? 'bg-brand-600 text-white' : 'bg-white text-slate-700 border border-brand-200 hover:text-brand-600'}">${OT.esc(s)}</button>`;
+            }).join('');
+            box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+                lbSubject = b.getAttribute('data-lb-subject');
+                renderLbTabs(); loadLeaderboard();
+            }));
+        }
+
+        function initials(name) {
+            const p = String(name).trim().split(/\s+/);
+            return (p.length > 1 ? p[0].charAt(0) + p[p.length - 1].charAt(0) : p[0].slice(0, 2)).toUpperCase();
+        }
+        const AVATAR = ['#dc2626', '#f26725', '#059669', '#d97706', '#991b1b'];
+        function avatar(r, size) {
+            let h = 0; for (const c of String(r.username)) h += c.charCodeAt(0);
+            return `<span class="inline-flex items-center justify-center rounded-full text-white font-semibold shrink-0 ${size}" style="background:${AVATAR[h % AVATAR.length]}">${OT.esc(initials(r.name))}</span>`;
+        }
+
+        function renderLeaderboard() {
+            const box = document.getElementById('leaderboard');
+            const rows = leaderboardRows();
+            if (!rows.length) {
+                box.innerHTML = `<div class="text-center py-6"><p class="text-slate-500 mb-4">Chưa có kết quả nào. Hãy làm bộ đề đầu tiên để lên bảng.</p><a href="kho-de-thi.html" class="inline-block px-6 py-2.5 rounded-full text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 transition">Vào kho đề thi</a></div>`;
+                return;
+            }
+            // Top 3 xếp theo thứ tự 2 - 1 - 3 như bục nhận giải
+            const podium = [rows[1], rows[0], rows[2]].map((r, i) => {
+                if (!r) return '<div></div>';
+                const hang = i === 1 ? 1 : i === 0 ? 2 : 3;
+                return `<div class="lb-top text-center ${hang === 1 ? '-mt-4' : 'pt-6'}">
+                    <p class="font-semibold ${hang === 1 ? 'text-amber-500 text-lg' : 'text-slate-500'}">${hang}</p>
+                    ${avatar(r, hang === 1 ? 'w-20 h-20 text-2xl ring-4 ring-amber-300' : 'w-14 h-14 text-lg')}
+                    <p class="font-semibold mt-2 truncate">${OT.esc(r.name)}</p>
+                    <p class="text-xs text-slate-500 truncate">${OT.esc(r.code)}</p>
+                    <p class="font-bold text-brand-600">${r.score}%</p>
+                </div>`;
+            }).join('');
+            const list = rows.slice(3).map((r, i) => `
+                <li class="flex items-center gap-3 py-2.5 px-3 rounded-xl bg-slate-50 border border-slate-100">
+                    <span class="w-6 text-center font-semibold text-slate-500">${i + 4}</span>
+                    ${avatar(r, 'w-9 h-9 text-xs')}
+                    <div class="min-w-0 flex-1"><p class="font-medium truncate">${OT.esc(r.name)}</p><p class="text-xs text-slate-500 truncate">${OT.esc(r.code)} – ${r.correct}/${r.total} câu đúng</p></div>
+                    <span class="font-semibold text-brand-600">${r.score}%</span>
+                </li>`).join('');
+            box.innerHTML = `<div class="grid grid-cols-3 gap-3 items-start mb-6">${podium}</div>` + (list ? `<ol class="space-y-2">${list}</ol>` : '');
+        }
+
+        async function loadNews() {
+            const box = document.getElementById('newsList');
+            try {
+                const res = await fetch('../data/tin-tuc.json');
+                if (!res.ok) throw new Error();
+                const news = await res.json();
+                box.innerHTML = news.map(n => `
+                    <a href="${OT.esc(n.url)}" target="_blank" rel="noopener noreferrer" class="set-card flex flex-col">
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-brand-50 text-brand-700">${OT.esc(n.tag)}</span>
+                            <span class="text-xs text-slate-500 shrink-0">${OT.esc(n.date)}</span>
+                        </div>
+                        <h3 class="font-semibold mb-2">${OT.esc(n.title)}</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed mb-4">${OT.esc(n.summary)}</p>
+                        <p class="mt-auto text-sm font-medium text-red-700">Nguồn: ${OT.esc(n.source)} →</p>
+                    </a>`).join('');
+            } catch (err) {
+                box.innerHTML = '<p class="text-sm text-slate-500">Chưa tải được tin tức.</p>';
             }
         }
-    </script>
-    <style>
-        body { font-family: 'Inter', sans-serif; }
-        .underline-accent {
-            background-image: linear-gradient(120deg, #fecaca 0%, #fecaca 100%);
-            background-repeat: no-repeat;
-            background-size: 100% 0.45em;
-            background-position: 0 88%;
-            padding-bottom: 0.05em;
+
+        // Thẻ bốn kỳ thi, mỗi thẻ một ảnh.
+        function renderExamCards(exams) {
+            const photo = { HSA: 'sv-tot-nghiep-thu-vien.jpg', VACT: 'sv-dai-hoc-uel.jpg', TSA: 'sv-tu-hoc.jpg', SPT: 'sv-ao-dai-so-tay.jpg' };
+            document.getElementById('examCards').innerHTML = ['HSA', 'VACT', 'TSA', 'SPT'].map(k => {
+                const n = (exams || []).filter(e => e.ExamType === k && e.QuestionCount).length;
+                return `<a href="ky-thi.html?loai=${k}" class="course-card">
+                    <img src="../assets/img/${photo[k]}" alt="" class="why-photo" style="object-position:50% 25%" loading="lazy">
+                    <div class="p-5 flex flex-col flex-1">
+                        <span class="type-chip self-start">${OT.EXAMS[k].tat}</span>
+                        <h3 class="font-bold mt-2 leading-snug">${OT.EXAMS[k].ten}</h3>
+                        <p class="text-sm text-slate-500 mt-1">${exams ? n + ' đề luyện · miễn phí' : 'Luyện đề miễn phí'}</p>
+                        <span class="mt-auto pt-3 text-sm font-bold text-accent-600">Vào ôn ngay →</span>
+                    </div>
+                </a>`;
+            }).join('');
         }
-        .heatmap-cell { transition: transform .15s ease; }
-        .heatmap-cell:hover { transform: scale(1.15); }
-    </style>
-</head>
-<body class="bg-slate-50 text-slate-800 antialiased">
 
-    <!-- Header cố định -->
-    <header class="fixed top-0 inset-x-0 z-50 bg-white/90 backdrop-blur border-b border-slate-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-                <a href="#" class="flex items-center gap-2 font-black text-xl text-brand-700">
-                    <span class="inline-flex w-8 h-8 items-center justify-center rounded-lg bg-brand-600 text-white">
-                        <svg viewBox="0 0 24 24" class="w-5 h-5" fill="currentColor"><path d="M12 2l9 6-9 6-9-6 9-6zm0 8.5l9 5.5-9 6-9-5.5 9-5.5z"/></svg>
-                    </span>
-                    Ôn Thi ĐGNL
-                </a>
-                <nav class="hidden md:flex items-center gap-1 text-sm font-medium">
-                    <a href="kho-de-thi.html" data-require-auth class="px-3 py-2 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">Kho đề thi</a>
-                    <a id="adminLink" href="admin.html" class="hidden px-3 py-2 rounded-lg text-amber-700 bg-amber-50 font-semibold transition">Quản lý</a>
-                </nav>
-            </div>
-
-            <!-- Hệ thống tài khoản thu gọn: avatar → dropdown (Trang cá nhân / Cài đặt / Đăng xuất) -->
-            <div id="authArea" class="relative flex items-center"></div>
-        </div>
-    </header>
-
-    <main class="pt-20">
-
-        <!-- Hero -->
-        <section class="max-w-4xl mx-auto px-4 sm:px-6 text-center py-16 sm:py-24">
-        
-            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black leading-tight mb-6">
-                Học <span class="underline-accent">đúng hướng</span>,<br>
-                Tăng điểm <span class="text-brand-600">tự tin</span>
-            </h1>
-            <p class="text-slate-600 text-base sm:text-lg max-w-2xl mx-auto mb-8">
-                Quản lý lộ trình học tập cá nhân hóa, theo dõi tiến độ từng kỹ năng và nhận phân tích điểm mạnh, điểm yếu để cải thiện kết quả thi nhanh chóng.
-            </p>
-            <div id="heroCtas" class="flex flex-col sm:flex-row items-center justify-center gap-3">
-                <!-- Chỉ hiện khi CHƯA đăng nhập -->
-                <a data-guest-only href="register.html" class="w-full sm:w-auto px-7 py-3 rounded-xl text-white font-bold bg-brand-600 hover:bg-brand-700 shadow-md transition">
-                    Đăng ký tài khoản miễn phí
-                </a>
-                <a data-guest-only href="login.html" class="w-full sm:w-auto px-7 py-3 rounded-xl font-bold text-brand-600 border border-brand-200 bg-white hover:bg-brand-50 transition">
-                    Đăng nhập
-                </a>
-                <!-- Chỉ hiện khi ĐÃ đăng nhập (thay cho 2 nút đăng nhập/đăng ký) -->
-                <a data-authed-only href="kho-de-thi.html" class="hidden w-full sm:w-auto px-7 py-3 rounded-xl text-white font-bold bg-brand-600 hover:bg-brand-700 shadow-md transition">
-                    Tiếp tục ôn thi
-                </a>
-            </div>
-        </section>
-
-        <!-- Tính năng cốt lõi -->
-        <section id="quan-ly-luyen-tap" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-            <div class="text-center mb-10">
-                <h2 class="text-2xl sm:text-3xl font-black">Tính năng cốt lõi</h2>
-                <p class="text-slate-500 mt-2">Những công cụ giúp bạn luyện tập hiệu quả và đo lường tiến độ.</p>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                <!-- Lập mục tiêu -->
-                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition">
-                    <div class="w-12 h-12 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center text-2xl mb-4">🎯</div>
-                    <h3 class="font-bold text-lg mb-2">Lập mục tiêu điểm số</h3>
-                    <p class="text-sm text-slate-500 mb-4">Thiết lập band hiện tại và mục tiêu để có lộ trình phù hợp.</p>
-                    <div class="flex items-center gap-2">
-                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600">Band 6</span>
-                        <span class="text-slate-400">→</span>
-                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-brand-50 text-brand-600">Mục tiêu 10</span>
-                    </div>
-                </div>
-
-                <!-- Rèn luyện kỷ luật -->
-                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition">
-                    <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl mb-4">🔥</div>
-                    <h3 class="font-bold text-lg mb-2">Rèn luyện kỷ luật</h3>
-                    <p class="text-sm text-slate-500 mb-4">Theo dõi chuỗi luyện tập mỗi ngày với heatmap.</p>
-                    <div class="grid grid-cols-7 gap-1">
-                        <div class="heatmap-cell w-4 h-4 rounded-sm bg-emerald-200"></div>
-                        <div class="heatmap-cell w-4 h-4 rounded-sm bg-emerald-300"></div>
-                        <div class="heatmap-cell w-4 h-4 rounded-sm bg-emerald-500"></div>
-                        <div class="heatmap-cell w-4 h-4 rounded-sm bg-emerald-400"></div>
-                        <div class="heatmap-cell w-4 h-4 rounded-sm bg-slate-200"></div>
-                        <div class="heatmap-cell w-4 h-4 rounded-sm bg-emerald-300"></div>
-                        <div class="heatmap-cell w-4 h-4 rounded-sm bg-emerald-600"></div>
-                        <div class="heatmap-cell w-4 h-4 rounded-sm bg-slate-200"></div>
-                        <div class="heatmap-cell w-4 h-4 rounded-sm bg-emerald-400"></div>
-                        <div class="heatmap-cell w-4 h-4 rounded-sm bg-emerald-200"></div>
-                        <div class="heatmap-cell w-4 h-4 rounded-sm bg-slate-200"></div>
-                        <div class="heatmap-cell w-4 h-4 rounded-sm bg-emerald-500"></div>
-                        <div class="heatmap-cell w-4 h-4 rounded-sm bg-emerald-300"></div>
-                        <div class="heatmap-cell w-4 h-4 rounded-sm bg-emerald-200"></div>
-                    </div>
-                </div>
-
-                <!-- Đo lường tiến độ -->
-                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition">
-                    <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-2xl mb-4">📈</div>
-                    <h3 class="font-bold text-lg mb-2">Đo lường tiến độ</h3>
-                    <p class="text-sm text-slate-500 mb-4">Cập nhật điểm số theo từng bài kiểm tra.</p>
-                    <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
-                        <div class="h-full bg-blue-500 rounded-full" style="width: 72%"></div>
-                    </div>
-                    <div class="text-right text-xs font-bold text-blue-600 mt-1">72%</div>
-                </div>
-
-                <!-- Phân tích điểm yếu/mạnh -->
-                <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 hover:shadow-md transition">
-                    <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-2xl mb-4">🧠</div>
-                    <h3 class="font-bold text-lg mb-2">Phân tích điểm yếu/mạnh</h3>
-                    <p class="text-sm text-slate-500 mb-4">Biết chính xác cần cải thiện phần nào.</p>
-                    <div class="flex flex-wrap gap-2">
-                        <span class="px-2 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-600">Toán logic</span>
-                        <span class="px-2 py-1 rounded-md text-xs font-semibold bg-red-50 text-red-600">Từ vựng</span>
-                        <span class="px-2 py-1 rounded-md text-xs font-semibold bg-amber-50 text-amber-600">Đọc hiểu</span>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Chẩn bệnh kiến thức -->
-        <section id="kho-de-thi" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-            <div class="grid lg:grid-cols-2 gap-10 items-center">
-                <div>
-                    <h2 class="text-2xl sm:text-3xl font-black mb-4">Chẩn bị kiến thức</h2>
-                    <p class="text-slate-600 leading-relaxed mb-4">
-                        Hệ thống phân tích kết quả thi thử để xác định chính xác điểm mạnh và điểm yếu của bạn. Từ đó đề xuất lộ trình luyện tập tối ưu, giúp tăng điểm nhanh nhất mà không lãng phí thời gian.
-                    </p>
-                    <ul class="space-y-2 text-slate-600">
-                        <li class="flex items-center gap-2"><span class="text-emerald-500">✔</span> Lộ trình cá nhân hóa theo năng lực</li>
-                        <li class="flex items-center gap-2"><span class="text-emerald-500">✔</span> Bài tập bổ sung đúng chỗ thiếu</li>
-                        <li class="flex items-center gap-2"><span class="text-emerald-500">✔</span> Theo dõi sự tiến bộ theo thời gian</li>
-                    </ul>
-                </div>
-
-                <div class="space-y-4">
-                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
-                        <div class="flex justify-between mb-2">
-                            <span class="font-semibold text-slate-700">Toán logic</span>
-                            <span class="font-bold text-emerald-600">85%</span>
-                        </div>
-                        <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
-                            <div class="h-full bg-emerald-500 rounded-full" style="width: 85%"></div>
-                        </div>
-                        <p class="text-xs text-slate-400 mt-1">Điểm mạnh                        </p>
-                    </div>
-
-                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
-                        <div class="flex justify-between mb-2">
-                            <span class="font-semibold text-slate-700">Từ vựng</span>
-                            <span class="font-bold text-orange-600">45%</span>
-                        </div>
-                        <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
-                            <div class="h-full bg-orange-500 rounded-full" style="width: 45%"></div>
-                        </div>
-                        <p class="text-xs text-slate-400 mt-1">Cần bổ sung</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <footer class="text-center text-slate-400 text-sm py-8">
-            © 2026 Hệ thống ôn thi ĐGNL. All rights reserved.
-        </footer>
-    </main>
-<script src="stroke-icons.js"></script>
-<script src="auth-nav.js"></script>
-<script>
-document.querySelectorAll('[data-require-auth]').forEach(function(el){
-  el.addEventListener('click', function(e){
-    if(!localStorage.getItem('user')){
-      e.preventDefault();
-      window.location.href = 'login.html';
-    }
-  });
-});
-</script>
-<script>
-const _u = (() => { try { return JSON.parse(localStorage.getItem('user') || 'null'); } catch (e) { return null; } })();
-if (_u && String(_u.Role || '').toLowerCase() === 'admin') {
-    const _a = document.getElementById('adminLink');
-    if (_a) _a.classList.remove('hidden');
-}
-/* Hero CTA: khách chưa đăng nhập → Đăng nhập / Đăng ký;
-   đã đăng nhập xong → ẨN 2 nút đó, chỉ còn nút "Tiếp tục ôn thi" */
-if (_u) {
-    document.querySelectorAll('[data-guest-only]').forEach(function (el) { el.classList.add('hidden'); });
-    document.querySelectorAll('[data-authed-only]').forEach(function (el) { el.classList.remove('hidden'); });
-}
-</script>
+        async function init() {
+            renderExamCards(null);
+            OT.api('/Exams').then(renderExamCards).catch(() => {});
+            OT.bookShelf(document.getElementById('bookShelf'));
+            renderLbTabs();
+            loadLeaderboard();
+            renderTabs();
+            loadNews();
+            try {
+                const res = await fetch(`${API_BASE_URL}/Questions?brief=true`);
+                if (!res.ok) throw new Error('Không tải được dữ liệu.');
+                const questions = await res.json();
+                allQuestions = questions;
+                allSets = OT.groupSets(questions);
+                const subjects = [...new Set(questions.map(q => (q.SubjectCategory || '').trim()).filter(Boolean))];
+                OT.countUp(document.getElementById('statQuestions'), questions.length);
+                OT.countUp(document.getElementById('statSets'), allSets.length);
+                OT.countUp(document.getElementById('statSubjects'), subjects.length);
+                OT.countUp(document.getElementById('bandQuestions'), questions.length);
+                OT.countUp(document.getElementById('bandSets'), allSets.length);
+                OT.countUp(document.getElementById('bandSubjects'), subjects.length);
+                renderHomeSets();
+                renderCourses();
+            } catch (err) {
+                document.getElementById('courseGrid').innerHTML = '';
+                document.getElementById('homeSets').innerHTML = '<div class="set-card sm:col-span-2 lg:col-span-3 text-center text-sm text-slate-500">Chưa kết nối được máy chủ. Vui lòng thử lại sau.</div>';
+            }
+        }
+        init();
+    </script>
 </body>
 </html>

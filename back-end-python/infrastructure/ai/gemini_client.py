@@ -101,7 +101,9 @@ class GeminiClient:
             "contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {
                 "temperature": 0.7,
-                "maxOutputTokens": 4096,
+                # Gemini 3.x dùng token cho phần "suy nghĩ" (thoughts) trước khi trả lời;
+                # 4096 dễ bị cắt giữa JSON lộ trình dài → phải để dư (16384) mới đủ.
+                "maxOutputTokens": 16384,
                 # Ép Gemini trả JSON thuần, hạn chế markdown/filler
                 "responseMimeType": "application/json",
             },

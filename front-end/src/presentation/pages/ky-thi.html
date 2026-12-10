@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kỳ thi - Luyện đề miễn phí - Ôn Thi ĐGNL</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../js/tailwind-config.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/theme.css">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23dc2626'/%3E%3Cpath fill='%23fff' d='M12 4l7 4.700-7 4.700-7-4.700zm0 6.700l7 4.300-7 4.700-7-4.300z'/%3E%3C/svg%3E">
+</head>
+<body data-page="ky-thi" class="bg-[#f6f7f8] antialiased">
+    <div id="siteHeader"></div>
+
+    <main>
+        <section class="exam-hero">
+            <div class="relative max-w-6xl mx-auto px-4 sm:px-6 py-10 lg:py-14 grid lg:grid-cols-[1.25fr_1fr] gap-8 items-center">
+                <div>
+                    <span class="free-badge">Luyện đề miễn phí</span>
+                    <h1 id="heroTitle" class="mt-4"></h1>
+                    <p id="heroText" class="mt-4 text-red-50 leading-relaxed max-w-2xl"></p>
+                    <div class="mt-6 flex flex-wrap gap-3">
+                        <a href="#thi-thu" class="btn-orange">Làm bài trải nghiệm</a>
+                        <a href="#cau-truc" class="px-6 py-3 rounded-full font-bold border-2 border-white/70 hover:bg-white/10 transition">Xem cấu trúc bài thi</a>
+                    </div>
+                </div>
+                <img id="heroPhoto" class="hero-photo" src="../assets/img/sv-ao-dai-so-tay.jpg" alt="Nữ sinh Việt Nam đang ôn bài">
+            </div>
+        </section>
+
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 grid lg:grid-cols-[minmax(0,1fr)_290px] gap-6 items-start">
+            <div class="min-w-0 space-y-6">
+                <nav class="text-sm text-slate-500" aria-label="Đường dẫn"><a href="index.html" class="hover:text-brand-600">Trang chủ</a> <span class="mx-1">›</span> <span id="crumb" class="text-brand-600 font-semibold"></span></nav>
+                <article class="article" id="article"></article>
+
+                <section class="article" aria-labelledby="stepsTitle">
+                    <h2 id="stepsTitle" class="section-title !text-center !mb-6">Hướng dẫn cách làm bài</h2>
+                    <div class="hex-steps">
+                        <div><span class="hex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.5 3.6-7 8-7s8 2.500 8 7"/></svg></span><p class="font-bold">1. Điền thông tin</p></div>
+                        <div><span class="hex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5zM9 11h6M9 15h6"/></svg></span><p class="font-bold">2. Chọn đề thi</p></div>
+                        <div><span class="hex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1L19 8a2.100 2.100 0 00-3-3L5 16zM14 7l3 3"/></svg></span><p class="font-bold">3. Hoàn thành bài thi</p></div>
+                        <div><span class="hex"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.500l2.800 2.800L16.500 9.500"/></svg></span><p class="font-bold">4. Xem đáp án và lời giải</p></div>
+                    </div>
+                </section>
+
+                <section id="thi-thu" class="trial-card">
+                    <h2 class="section-title !text-center">Làm bài thi trải nghiệm miễn phí</h2>
+                    <p id="tIntro" class="text-center text-sm text-slate-600 mb-5">Không thu phí. Đăng nhập bằng tài khoản miễn phí để làm bài: kết quả được lưu vào lịch sử và được AI hỗ trợ chấm tự luận.</p>
+                    <form id="trialForm" class="grid sm:grid-cols-2 gap-4" novalidate>
+                        <label data-guest class="hidden text-sm font-bold">Họ và tên *<input id="tName" class="field mt-1 font-normal" maxlength="200" autocomplete="name"></label>
+                        <label data-guest class="hidden text-sm font-bold">Số điện thoại <span class="font-normal text-slate-500">(không bắt buộc)</span><input id="tPhone" class="field mt-1 font-normal" inputmode="tel" maxlength="20" autocomplete="tel"></label>
+                        <label class="text-sm font-bold sm:col-span-2">Chọn đề thi<select id="tExam" class="field mt-1 font-normal"></select></label>
+                        <div class="sm:col-span-2 text-sm">
+                            <p class="font-bold mb-1">Bài thi gồm có:</p>
+                            <div id="tParts" class="flex flex-wrap gap-2"></div>
+                        </div>
+                        <div class="sm:col-span-2 text-sm text-slate-600 border-l-4 border-accent-500 bg-white rounded-r-lg p-3">
+                            <b class="text-accent-700">Ghi chú:</b> câu trả lời ngắn nhập đáp số (nhận phân số, dấu phẩy thập phân); đáp số lẻ làm tròn đến 2 chữ số sau dấu phẩy. Câu tự luận được gợi ý nhận xét ngay, điểm do AI hoặc giáo viên chấm khi bạn làm bằng tài khoản.
+                        </div>
+                        <p id="tMsg" class="sm:col-span-2 text-sm text-center min-h-[20px]"></p>
+                        <div class="sm:col-span-2 flex flex-wrap justify-center gap-3">
+                            <button id="tSubmit" type="submit" class="btn-orange">Làm bài trải nghiệm</button>
+                            <a id="tRegister" href="register.html" class="hidden px-6 py-3 rounded-full font-bold text-brand-700 border-2 border-brand-300 bg-white hover:bg-brand-50">Tạo tài khoản miễn phí</a>
+                        </div>
+                    </form>
+                </section>
+
+                <section>
+                    <h2 class="section-title mb-4" id="setsTitle">Đề luyện</h2>
+                    <div id="examSets" class="grid sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+                </section>
+            </div>
+
+            <aside class="lg:sticky lg:top-24">
+                <div class="side-banner">
+                    <img src="../assets/img/sv-ba-ban-tot-nghiep.jpg" alt="Ba nữ sinh viên Việt Nam trong ngày tốt nghiệp" loading="lazy">
+                    <div class="p-5">
+                        <p class="text-xs font-bold uppercase tracking-wider text-accent-300">Chinh phục giảng đường</p>
+                        <p id="sideTitle" class="text-xl font-extrabold uppercase mt-1 leading-snug"></p>
+                        <ul class="text-sm text-red-50 text-left mt-4 space-y-2">
+                            <li>✓ Luyện đề không thu phí</li>
+                            <li>✓ Thi có đếm giờ như thi thật</li>
+                            <li>✓ Chấm điểm ngay, có lời giải</li>
+                            <li>✓ AI hỗ trợ chấm tự luận</li>
+                        </ul>
+                        <button type="button" id="sideConsult" class="btn-orange w-full mt-5">Đăng ký tư vấn ngay</button>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <section class="max-w-6xl mx-auto px-4 sm:px-6 pb-12" id="bookShelf"></section>
+    </main>
+
+    <div id="siteFooter"></div>
+    <script src="../js/layout.js"></script>
+    <script>
+        const params = new URLSearchParams(location.search);
+        let loai = (params.get('loai') || 'SPT').toUpperCase();
+        if (!['SPT', 'HSA', 'VACT', 'TSA'].includes(loai)) loai = 'SPT';
+        const esc = OT.esc;
+        const src = (ten, url) => `<a class="src" href="${url}" target="_blank" rel="noopener noreferrer">${ten}</a>`;
+        const bang = (cot, dong) => `<div class="table-wrap"><table class="exam-table"><thead><tr>${cot.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${dong.map(d => `<tr>${d.map(o => `<td>${o}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+
+        const INFO = {
+            SPT: {
+                title: 'Thi thử Đánh giá năng lực Sư phạm Hà Nội (SPT)',
+                text: 'Làm quen cấu trúc đề SPT với đủ bốn dạng câu: trắc nghiệm, đúng/sai, trả lời ngắn và tự luận. Chấm tự động phần khách quan, có lời giải để bạn biết mình cần ôn thêm gì.',
+                photo: 'sv-ao-dai-so-tay.jpg',
+                intro: 'Kỳ thi đánh giá năng lực do Trường Đại học Sư phạm Hà Nội tổ chức. Thí sinh dự thi theo từng môn, kết quả được dùng trong phương án tuyển sinh của trường và một số cơ sở đào tạo khác.',
+                who: ['Học sinh lớp 12 đang chuẩn bị xét tuyển đại học.', 'Thí sinh đã tốt nghiệp THPT muốn có thêm phương thức xét tuyển.', 'Học sinh lớp 10, 11 muốn làm quen sớm với dạng đề.'],
+                aim: ['Đánh giá kiến thức và năng lực vận dụng theo từng môn học.', 'Cung cấp thêm căn cứ xét tuyển bên cạnh điểm thi tốt nghiệp THPT.'],
+                content: 'Các môn: Toán, Ngữ văn, Tiếng Anh, Vật lí, Hóa học, Sinh học, Lịch sử, Địa lí; nội dung bám Chương trình giáo dục phổ thông 2018, chủ yếu ở lớp 12.',
+                table: () => bang(['Môn', 'Trắc nghiệm', 'Đúng / Sai', 'Trả lời ngắn', 'Tự luận', 'Thời gian'], [
+                    ['Toán', 16, 2, 4, 3, "90'"], ['Ngữ văn', '10 (đọc hiểu)', '–', '–', '2 (nghị luận XH, văn học)', "90'"], ['Vật lí', 12, 3, 4, 2, "60'"],
+                    ['Hóa học', 20, 2, 4, 1, "60'"], ['Sinh học', 12, 3, 4, 3, "60'"], ['Lịch sử', 20, 2, 0, 1, "60'"], ['Địa lí', 12, 3, 4, 1, "60'"], ['Tiếng Anh', 28, 0, 4, 1, "60'"]]),
+                note: () => `<p class="text-sm mt-3"><b>Thang điểm môn Toán (10 điểm):</b> trắc nghiệm 4 điểm; hai câu đúng/sai 2 điểm, mỗi câu đúng 1/2/3/4 ý được 0,1/0,25/0,5/1 điểm; trả lời ngắn 1 điểm; tự luận 3 điểm. Cấu trúc môn Toán đối chiếu với ${src('đề tham khảo SPT của Trường ĐH Sư phạm Hà Nội', 'https://tuyensinh.hnue.edu.vn/tin-tuc/576')}; số câu các môn khác theo thống kê tham khảo, bạn hãy xem thông báo chính thức mới nhất của trường.</p>`,
+                sets: 'Đề mẫu theo cấu trúc SPT'
+            },
+            HSA: {
+                title: 'Luyện thi Đánh giá năng lực ĐHQG Hà Nội (HSA)',
+                text: 'Ôn tư duy định lượng, ngôn ngữ và khoa học với các đề rút gọn có tính giờ, chấm điểm ngay và xem lời giải.',
+                photo: 'sv-tot-nghiep-thu-vien.jpg',
+                intro: 'HSA là bài thi đánh giá năng lực do Đại học Quốc gia Hà Nội tổ chức, thi trên máy tính, nhiều đợt trong năm; nhiều trường đại học dùng kết quả để xét tuyển.',
+                who: ['Học sinh THPT, đặc biệt là học sinh lớp 12.', 'Thí sinh tự do muốn xét tuyển bằng kết quả đánh giá năng lực.'],
+                aim: ['Đánh giá năng lực tư duy, ngôn ngữ và khả năng vận dụng kiến thức phổ thông.', 'Cung cấp kết quả để các trường xét tuyển.'],
+                content: 'Bài thi gồm ba phần: Toán học và xử lí số liệu; Văn học – Ngôn ngữ; phần tự chọn Khoa học (chọn 3 trong 5 chủ đề) hoặc Tiếng Anh.',
+                table: () => bang(['Phần thi', 'Số câu', 'Thời gian', 'Điểm tối đa'], [['Toán học và xử lí số liệu', 50, "75'", 50], ['Văn học – Ngôn ngữ', 50, "60'", 50], ['Khoa học hoặc Tiếng Anh', 50, "60'", 50], ['<b>Tổng</b>', '<b>150</b>', "<b>195'</b>", '<b>150</b>']]),
+                note: () => `<p class="text-sm mt-3">Số liệu tổng hợp từ nguồn tham khảo (${src('HOCMAI', 'https://huongnghiep.hocmai.vn/danh-gia-nang-luc-hsa')}); hãy đối chiếu dạng thức chính thức do ĐHQG Hà Nội công bố. Đề trên web này là <b>đề rút gọn 50 câu</b> do nhóm ghép để luyện tốc độ.</p>`,
+                sets: 'Đề luyện HSA rút gọn'
+            },
+            VACT: {
+                title: 'Luyện thi Đánh giá năng lực ĐHQG TP.HCM (V-ACT)',
+                text: 'Luyện ngôn ngữ, toán học và tư duy khoa học theo hướng đề V-ACT: làm bài có giờ, biết điểm ngay.',
+                photo: 'sv-dai-hoc-uel.jpg',
+                intro: 'V-ACT là kỳ thi đánh giá năng lực do Đại học Quốc gia Thành phố Hồ Chí Minh tổ chức, được nhiều trường đại học khu vực phía Nam dùng để xét tuyển.',
+                who: ['Học sinh THPT, đặc biệt là học sinh lớp 12.', 'Thí sinh đã tốt nghiệp THPT.'],
+                aim: ['Đánh giá năng lực cơ bản cần thiết để học đại học.', 'Cung cấp thêm phương thức xét tuyển.'],
+                content: 'Bài thi trắc nghiệm gồm phần ngôn ngữ (tiếng Việt và tiếng Anh), toán học và tư duy khoa học.',
+                table: () => bang(['Phần thi', 'Số câu'], [['Tiếng Việt', 30], ['Tiếng Anh', 30], ['Toán học', 30], ['Tư duy khoa học', 30], ["<b>Tổng (150 phút, tối đa 1200 điểm)</b>", '<b>120</b>']]),
+                note: () => `<p class="text-sm mt-3">Số liệu tổng hợp từ nguồn tham khảo (${src('HOCMAI', 'https://huongnghiep.hocmai.vn/thi-danh-gia-nang-luc-tphcm')}); hãy xem đề minh họa và thông báo chính thức của ĐHQG-HCM. Đề trên web này là <b>đề rút gọn 40 câu</b> do nhóm ghép để luyện tập.</p>`,
+                sets: 'Đề luyện V-ACT rút gọn'
+            },
+            TSA: {
+                title: 'Luyện thi Đánh giá tư duy Bách khoa Hà Nội (TSA)',
+                text: 'Rèn tư duy toán học và khoa học với các câu tính toán đáp án chính xác, có tính giờ và lời giải.',
+                photo: 'sv-tu-hoc.jpg',
+                intro: 'TSA là kỳ thi đánh giá tư duy do Đại học Bách khoa Hà Nội tổ chức, thi trắc nghiệm trên máy tính; nhiều trường đại học dùng kết quả để xét tuyển.',
+                who: ['Học sinh THPT định hướng khối ngành kỹ thuật, công nghệ, kinh tế.', 'Thí sinh đã tốt nghiệp THPT.'],
+                aim: ['Đánh giá tư duy toán học, đọc hiểu và giải quyết vấn đề khoa học.', 'Cung cấp kết quả cho các trường xét tuyển.'],
+                content: 'Ba phần thi: Tư duy Toán học, Tư duy Đọc hiểu, Tư duy Khoa học / Giải quyết vấn đề.',
+                table: () => bang(['Phần thi', 'Số câu', 'Thời gian'], [['Tư duy Toán học', 40, "60'"], ['Tư duy Đọc hiểu', 20, "30'"], ['Tư duy Khoa học / Giải quyết vấn đề', 40, "60'"], ['<b>Tổng (100 điểm)</b>', '<b>100</b>', "<b>150'</b>"]]),
+                note: () => `<p class="text-sm mt-3">Theo ${src('báo Nhân Dân', 'https://nhandan.vn/post-908232.html')} và ${src('cổng tuyển sinh ĐH Bách khoa Hà Nội', 'https://ts.hust.edu.vn/b/ky-thi-danh-gia-tu-duy')}; hãy xem thông báo mới nhất. Đề trên web này là <b>đề rút gọn 40 câu Toán và Khoa học</b> do nhóm biên soạn.</p>`,
+                sets: 'Đề luyện tư duy Toán và Khoa học'
+            }
+        };
+
+        const info = INFO[loai];
+        document.title = info.title + ' miễn phí - Ôn Thi ĐGNL';
+        document.getElementById('heroTitle').textContent = info.title;
+        document.getElementById('heroText').textContent = info.text;
+        document.getElementById('heroPhoto').src = '../assets/img/' + info.photo;
+        document.getElementById('crumb').textContent = OT.EXAMS[loai].ten;
+        document.getElementById('sideTitle').textContent = 'Luyện đề ' + OT.EXAMS[loai].tat + ' miễn phí';
+        document.getElementById('setsTitle').textContent = info.sets;
+        const li = ds => '<ul>' + ds.map(d => `<li>${d}</li>`).join('') + '</ul>';
+        document.getElementById('article').innerHTML = `
+            <h2>Giới thiệu kỳ thi</h2><p>${info.intro}</p>
+            <h2>Đối tượng dự thi</h2>${li(info.who)}
+            <h2>Mục đích kỳ thi</h2>${li(info.aim)}
+            <h2>Nội dung thi</h2><p>${info.content}</p>
+            <h2 id="cau-truc" class="scroll-mt-24">Cấu trúc bài thi</h2>${info.table()}${info.note()}`;
+
+        let trialExams = [], questions = [];
+        const sel = document.getElementById('tExam');
+
+        // Mặc định phải đăng nhập mới thi. Chỉ đề được quản trị viên mở "thi thử không cần tài khoản" mới cho khách.
+        const asGuest = () => !OT.user() && !!(trialExams.find(x => x.ExamCode === sel.value) || {}).IsTrial;
+        function showMode() {
+            const guest = asGuest(), user = !!OT.user();
+            document.querySelectorAll('[data-guest]').forEach(x => x.classList.toggle('hidden', !guest));
+            document.getElementById('tSubmit').textContent = user || guest ? 'Làm bài trải nghiệm' : 'Đăng nhập để làm bài';
+            document.getElementById('tRegister').classList.toggle('hidden', user || guest);
+        }
+
+        function showParts() {
+            showMode();
+            const qs = questions.filter(q => q.ExamCode === sel.value);
+            const e = trialExams.find(x => x.ExamCode === sel.value);
+            document.getElementById('tParts').innerHTML = !e ? '' : Object.entries(OT.QUESTION_TYPES).map(([k, ten]) => {
+                const n = qs.filter(q => (q.QuestionType || 'TN') === k).length;
+                return n ? `<span class="type-chip !text-sm !py-1">${ten}: ${n} câu</span>` : '';
+            }).join('') + `<span class="type-chip !text-sm !py-1">Thời gian: ${e.DurationMinutes} phút</span>`;
+        }
+
+        function renderSets(exams) {
+            const box = document.getElementById('examSets');
+            box.innerHTML = exams.length ? exams.map((e, i) => `
+                <div class="set-card flex-col !p-3">
+                    <div class="cover-wrap">${OT.cover(e.SubjectCategory || 'Tổng hợp', i)}<div class="cover-meta"><span>${e.QuestionCount} câu</span><span>${e.DurationMinutes} phút</span></div>${e.IsTrial ? '<span class="cover-flag new">Không cần tài khoản</span>' : '<span class="cover-flag new">Miễn phí</span>'}</div>
+                    <h3 class="font-bold mt-3 leading-snug">${esc(e.Title)}</h3>
+                    <p class="text-xs text-slate-500 mt-1 mb-3">${esc(e.Description || e.ExamCode)}</p>
+                    <div class="mt-auto grid grid-cols-2 gap-2">
+                        ${e.IsTrial && !OT.user() ? `<a href="#thi-thu" data-pick="${esc(e.ExamCode)}" class="text-center px-3 py-2 rounded-full text-sm font-bold text-white bg-accent-500 hover:bg-accent-600">Thi thử</a>`
+                            : `<a href="${OT.user() ? '' : 'login.html?next='}${OT.user() ? 'exam.html?examCode=' + encodeURIComponent(e.ExamCode) : encodeURIComponent('exam.html?examCode=' + encodeURIComponent(e.ExamCode))}" class="text-center px-3 py-2 rounded-full text-sm font-bold text-white bg-accent-500 hover:bg-accent-600">Làm bài</a>`}
+                        <a href="exam.html?examCode=${encodeURIComponent(e.ExamCode)}&mode=on-tap" data-require-auth class="text-center px-3 py-2 rounded-full text-sm font-bold text-brand-600 border border-brand-300 hover:bg-brand-50">Ôn tập</a>
+                    </div>
+                </div>`).join('') : '<p class="text-sm text-slate-500">Chưa có đề cho kỳ thi này.</p>';
+            box.querySelectorAll('[data-pick]').forEach(a => a.addEventListener('click', () => { sel.value = a.dataset.pick; showParts(); }));
+        }
+
+        async function init() {
+            OT.bookShelf(document.getElementById('bookShelf'), loai);
+            try {
+                const [exams, qs] = await Promise.all([OT.api('/Exams'), OT.api('/Questions?brief=true')]);
+                questions = qs;
+                const mine = exams.filter(e => e.ExamType === loai && e.QuestionCount);
+                trialExams = mine;
+                sel.innerHTML = trialExams.map(e => `<option value="${esc(e.ExamCode)}">${esc(e.Title)} (${e.QuestionCount} câu, ${e.DurationMinutes} phút)</option>`).join('');
+                const want = params.get('de');
+                if (want && trialExams.some(e => e.ExamCode === want)) sel.value = want;
+                if (!trialExams.length) { document.getElementById('tSubmit').disabled = true; OT.setMessage(document.getElementById('tMsg'), 'Chưa có đề thi cho kỳ thi này.', 'error'); }
+                showParts();
+                renderSets(mine);
+                if (location.hash) { const t = document.querySelector(location.hash); if (t) t.scrollIntoView(); }
+            } catch (err) {
+                document.getElementById('tSubmit').disabled = true;
+                OT.setMessage(document.getElementById('tMsg'), 'Chưa kết nối được máy chủ. Vui lòng thử lại sau.', 'error');
+            }
+        }
+
+        sel.addEventListener('change', showParts);
+        document.getElementById('sideConsult').addEventListener('click', () => { OT.openConsult(); document.getElementById('cExam').value = loai; });
+        document.getElementById('trialForm').addEventListener('submit', async e => {
+            e.preventDefault();
+            const msg = document.getElementById('tMsg'), btn = document.getElementById('tSubmit');
+            if (!asGuest()) {
+                const target = 'exam.html?examCode=' + encodeURIComponent(sel.value);
+                location.href = OT.user() ? target : 'login.html?next=' + encodeURIComponent(target);
+                return;
+            }
+            const name = document.getElementById('tName').value.trim();
+            if (!name) { OT.setMessage(msg, 'Vui lòng nhập họ và tên.', 'error'); document.getElementById('tName').focus(); return; }
+            btn.disabled = true;
+            OT.setMessage(msg, 'Đang mở đề thi...', 'info');
+            try {
+                const r = await OT.authRequest('trial/start', 'POST', { fullName: name, phone: document.getElementById('tPhone').value.trim(), examCode: sel.value });
+                sessionStorage.setItem('trial', JSON.stringify({ token: r.Token, examCode: r.ExamCode, title: r.Title, name, end: Date.now() + r.SecondsLeft * 1000, loai }));
+                location.href = 'exam.html?khach=1&examCode=' + encodeURIComponent(r.ExamCode);
+            } catch (err) {
+                btn.disabled = false;
+                OT.setMessage(msg, err.message || 'Không mở được đề thi.', 'error');
+            }
+        });
+        init();
+    </script>
+</body>
+</html>

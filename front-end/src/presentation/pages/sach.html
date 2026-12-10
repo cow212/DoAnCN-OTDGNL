@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sách ôn thi đánh giá năng lực, đánh giá tư duy - Ôn Thi ĐGNL</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../js/tailwind-config.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/theme.css">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23dc2626'/%3E%3Cpath fill='%23fff' d='M12 4l7 4.700-7 4.700-7-4.700zm0 6.700l7 4.300-7 4.700-7-4.300z'/%3E%3C/svg%3E">
+</head>
+<body data-page="sach" class="bg-[#f6f7f8] antialiased">
+    <div id="siteHeader"></div>
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6">
+        <nav class="text-sm text-slate-500 mb-4" aria-label="Đường dẫn"><a href="index.html" class="hover:text-brand-600">Trang chủ</a> <span class="mx-1">›</span> <span class="text-brand-600 font-semibold">Sách ôn thi</span></nav>
+        <div class="page-hero">
+            <img class="bg" src="../assets/img/sv-hieu-sach.jpg" alt="">
+            <div class="inner">
+                <div><span class="eyebrow">Sách có thật, giá ghi nhận từ nơi bán</span><h1>Sách ôn thi đánh giá năng lực, đánh giá tư duy</h1><p class="lead">Nhóm giới thiệu để bạn tham khảo; bấm vào sách để xem và mua tại trang bán. Luyện đề trên web này vẫn hoàn toàn miễn phí.</p></div>
+                <div class="hero-stats"><div class="hero-stat"><b id="bookCount">–</b><span>đầu sách</span></div></div>
+            </div>
+        </div>
+        <div id="bookFilters" class="flex gap-2 overflow-x-auto no-scrollbar pb-1 mb-5"></div>
+        <div id="bookGrid" class="book-grid grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+        <p id="bookNote" class="text-xs text-slate-500 mt-5"></p>
+    </main>
+    <div id="siteFooter"></div>
+    <script src="../js/layout.js"></script>
+    <script>
+        let loai = (new URLSearchParams(location.search).get('loai') || '').toUpperCase();
+        let data = null;
+        function render() {
+            const keys = ['', 'HSA', 'TSA', 'SPT', 'VACT'];
+            document.getElementById('bookFilters').innerHTML = keys.map(k => `<button type="button" data-loai="${k}" class="shrink-0 px-4 py-2 rounded-full text-sm font-bold ${k === loai ? 'bg-brand-600 text-white' : 'bg-white text-slate-700 border border-slate-200 hover:text-brand-600'}">${k ? OT.EXAMS[k].menu : 'Tất cả'}</button>`).join('');
+            document.querySelectorAll('[data-loai]').forEach(b => b.addEventListener('click', () => { loai = b.dataset.loai; render(); }));
+            const list = data.sach.filter(b => !loai || b.kyThi === loai);
+            document.getElementById('bookCount').textContent = list.length;
+            document.getElementById('bookGrid').innerHTML = list.map(OT.bookCard).join('') || '<p class="text-sm text-slate-500 col-span-full">Chưa có sách cho kỳ thi này.</p>';
+            document.getElementById('bookNote').textContent = 'Ngày ghi nhận: ' + data.ngayGhiNhan + '. ' + data.ghiChu;
+        }
+        OT.loadBooks().then(d => { data = d; render(); })
+            .catch(() => { document.getElementById('bookGrid').innerHTML = '<p class="text-sm text-red-600">Chưa tải được danh sách sách.</p>'; });
+    </script>
+</body>
+</html>

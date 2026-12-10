@@ -1,15 +1,8 @@
-"""Domain: entity Question (Python convention snake_case)."""
-from dataclasses import dataclass
+"""Domain entities."""
+from domain.entities.exam import Exam
+from domain.entities.exam_result import AnswerRecord, ExamAttempt
+from domain.entities.exam_session import ExamSession
+from domain.entities.question import Question
+from domain.entities.user import User
 
-
-@dataclass
-class Question:
-    id: int = 0
-    content: str = ""
-    option_a: str = ""
-    option_b: str = ""
-    option_c: str = ""
-    option_d: str = ""
-    correct_answer: str = ""
-    subject_category: str = ""
-    explanation: str = ""
+__all__ = ["AnswerRecord", "Exam", "ExamAttempt", "ExamSession", "Question", "User"]

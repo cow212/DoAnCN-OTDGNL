@@ -1,70 +1,35 @@
-# --- .NET / C# ---
-bin/
-obj/
-*.suo
-*.user
-*.userosscache
-*.sln.docstates
-.vs/
-packages/
-*.nupkg
-
 # --- Python ---
 __pycache__/
 *.py[cod]
 *$py.class
-*.manifest
-*.spec
 venv/
 env/
 .venv/
 .env
-
-# --- Java / Eclipse / IntelliJ ---
-*.class
+.hypothesis/
+.coverage
 *.log
-*.ctxt
-.mtj.tmp/
-target/
-.gradle/
-build/
-.idea/
-*.iml
-*.hprof
 
-# --- Unity ---
-[Ll]ibrary/
-[Ll]ogs/
-[Uu]serSettings/
-[Mm]emoryCaptures/
-[Rr]ecordings/
-[Aa]ssets/AssetStoreTools*
-[Tt]emp/
-[Oo]bj/
-[Bb]uild/
-[Bb]uilds/
-[Rr]elease/
-[Rr]eleases/
-/[Mm]emory[Cc]aptures/
-.vs/
-.idea/
+# --- Node.js ---
+node_modules/
 
-# --- IDE & Hệ điều hành (Luôn cần) ---
-# VS Code
+# --- Soan thao va he dieu hanh ---
 .vscode/
 !.vscode/settings.json
 !.vscode/tasks.json
 !.vscode/launch.json
-
-# Windows
+.idea/
+.vs/
 Thumbs.db
 ehthumbs.db
 Desktop.ini
 $RECYCLE.BIN/
 *.lnk
-
-# macOS
 .DS_Store
-.AppleDouble
-.LSOverride
-._*
+
+# --- Tep tam cua nhom, tep sinh ra khi chay kiem thu ---
+_to_delete/
+tests/*.result.json
+
+# --- Anh cau hoi luu tren may chu (du lieu, khong dua len GitHub) ---
+back-end-python/uploads/

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chấm tự luận - Ôn Thi ĐGNL</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../js/tailwind-config.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/theme.css">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23dc2626'/%3E%3Cpath fill='%23fff' d='M12 4l7 4.700-7 4.700-7-4.700zm0 6.700l7 4.300-7 4.700-7-4.300z'/%3E%3C/svg%3E">
+</head>
+<body data-page="admin" data-admin-tab="cham-bai" data-no-consult class="bg-[#f6f7f8] antialiased min-h-screen flex flex-col">
+    <div id="siteHeader"></div>
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <nav class="text-sm text-slate-500 mb-6" aria-label="Đường dẫn"><a href="index.html" class="hover:text-brand-600">Trang chủ</a> <span class="mx-1">›</span> <a href="admin.html" class="hover:text-brand-600">Quản trị</a> <span class="mx-1">›</span> <span class="text-brand-600 font-medium">Chấm tự luận</span></nav>
+        <div id="adminTabs"></div>
+        <div class="page-hero">
+            <img class="bg" src="../assets/img/sv-trao-doi-lop-hoc.jpg" alt="">
+            <div class="inner"><div><span class="eyebrow">Trang quản trị</span><h1>Chấm tự luận</h1><p class="lead">Xem bài tự luận học sinh đã nộp, đối chiếu điểm AI gợi ý và cho điểm chính thức. Điểm của giáo viên thay thế điểm AI.</p></div></div>
+        </div>
+        <div id="deniedBox" class="hidden"></div>
+        <div id="content" class="hidden">
+            <p id="pageMsg" class="text-sm font-medium min-h-[20px] mb-2"></p>
+            <label class="inline-flex items-center gap-2 text-sm font-semibold mb-3"><input id="onlyPending" type="checkbox" checked class="accent-brand-600"> Chỉ hiện bài giáo viên chưa chấm</label>
+            <div id="list" class="space-y-4"></div>
+        </div>
+    </main>
+    <div id="siteFooter"></div>
+    <script src="../js/layout.js"></script>
+    <script>
+        const esc = OT.esc;
+        const say = (text, type) => OT.setMessage(document.getElementById('pageMsg'), text, type);
+        async function load() {
+            const box = document.getElementById('list');
+            box.innerHTML = '<p class="text-sm text-slate-500">Đang tải...</p>';
+            try {
+                const items = await OT.api('/Exam/essays?pending=' + document.getElementById('onlyPending').checked);
+                if (!items.length) { box.innerHTML = '<div class="card p-6 text-center text-sm text-slate-500">Không có bài tự luận cần chấm.</div>'; return; }
+                box.innerHTML = items.map(e => `
+                    <form class="card p-5" data-id="${e.AnswerId}">
+                        <div class="flex flex-wrap justify-between gap-2 text-sm"><b>${esc(e.Name)} <span class="font-normal text-slate-500">(${esc(e.Username)}) · ${esc(e.ExamCode)}</span></b><span class="text-slate-500">${esc(OT.fmtTime(e.SubmittedAt))}</span></div>
+                        <p class="mt-2 font-semibold pre-line">${esc(e.Content)}</p>
+                        <p class="mt-2 text-sm bg-slate-50 border border-slate-200 rounded-lg p-3 pre-line break-words">${esc(e.TextAnswer)}</p>
+                        <div class="grid md:grid-cols-2 gap-3 mt-2 text-xs text-slate-600">
+                            <p class="pre-line"><b>Ý chấm:</b>\n${esc(e.KeyPoints || '(không có)')}</p>
+                            <p class="pre-line"><b>Lời giải tham khảo:</b>\n${esc(e.Explanation || '(không có)')}</p>
+                        </div>
+                        ${e.AiPoints != null ? `<p class="mt-2 text-sm bg-brand-50 border border-brand-200 rounded-lg p-3 pre-line"><b>AI gợi ý ${OT.num(e.AiPoints)}/${OT.num(e.Points)} điểm:</b> ${esc(e.AiComment)}</p>` : e.Feedback && !e.GradedByTeacher ? `<p class="mt-2 text-xs bg-slate-50 rounded-lg p-3 pre-line">${esc(e.Feedback)}</p>` : ''}
+                        <div class="mt-3 grid sm:grid-cols-[8rem_minmax(0,1fr)_auto] gap-3 items-end">
+                            <label class="text-sm font-semibold">Điểm / ${OT.num(e.Points)}<input name="points" type="number" min="0" max="${e.Points}" step="0.01" required class="field mt-1 font-normal" value="${e.GradedByTeacher ? e.EarnedPoints : e.AiPoints != null ? e.AiPoints : ''}"></label>
+                            <label class="text-sm font-semibold">Nhận xét của giáo viên<textarea name="feedback" rows="2" maxlength="2000" class="field mt-1 font-normal">${e.GradedByTeacher ? esc(e.Feedback) : ''}</textarea></label>
+                            <button type="submit" class="btn-orange text-sm">${e.GradedByTeacher ? 'Chấm lại' : 'Lưu điểm'}</button>
+                        </div>
+                    </form>`).join('');
+                box.querySelectorAll('form').forEach(f => f.addEventListener('submit', async ev => {
+                    ev.preventDefault();
+                    try {
+                        await OT.sendJson('/Exam/essays/' + f.dataset.id, 'PUT', { points: Number(f.points.value), feedback: f.feedback.value.trim() });
+                        say('Đã lưu điểm.', 'success');
+                        load();
+                    } catch (err) { say(err.message, 'error'); alert(err.message); }
+                }));
+            } catch (err) { box.innerHTML = `<p class="text-sm text-red-600">${esc(err.message)}</p>`; }
+        }
+        document.getElementById('onlyPending').addEventListener('change', load);
+        OT.requireAdmin(() => { document.getElementById('content').classList.remove('hidden'); load(); });
+    </script>
+</body>
+</html>
