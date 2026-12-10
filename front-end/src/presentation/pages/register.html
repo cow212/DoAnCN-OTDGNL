@@ -28,6 +28,10 @@
             </aside>
             <div class="p-6 sm:p-10 lg:p-12 self-center">
             <div class="text-center mb-6">
+                <!-- Icon tốt nghiệp nét mảnh (đồng bộ trang đăng nhập) -->
+                <div class="w-14 h-14 mx-auto mb-3 rounded-2xl border border-brand-200 bg-brand-50 flex items-center justify-center text-[#656d76]">
+                    <span data-icon="graduation-cap" data-cls="w-6 h-6"></span>
+                </div>
                 <h1 class="text-2xl font-semibold">Tạo tài khoản mới</h1>
                 <p class="text-slate-500 text-sm mt-1">Đăng ký để bắt đầu ôn thi ĐGNL.</p>
             </div>
@@ -35,15 +39,30 @@
             <form id="registerForm" class="space-y-4">
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-1">Họ và tên</label>
-                    <input id="regFullName" type="text" required placeholder="Nhập họ và tên..." class="field">
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#656d76] pointer-events-none z-10"
+                              data-icon="user" data-cls="w-[18px] h-[18px]"></span>
+                        <input id="regFullName" type="text" required placeholder="Nhập họ và tên..." class="field"
+                               style="padding-left:2.75rem">
+                    </div>
                 </div>
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-1">Tên đăng nhập</label>
-                    <input id="regUsername" type="text" required placeholder="Chọn username..." class="field">
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#656d76] pointer-events-none z-10"
+                              data-icon="user" data-cls="w-[18px] h-[18px]"></span>
+                        <input id="regUsername" type="text" required placeholder="Chọn username..." class="field"
+                               style="padding-left:2.75rem">
+                    </div>
                 </div>
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-1">Mật khẩu (ít nhất 8 ký tự, có số và ký tự đặc biệt)</label>
-                    <input id="regPassword" data-password type="password" required placeholder="Ví dụ: Abc@1234..." class="field">
+                    <div class="relative">
+                        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#656d76] pointer-events-none z-10"
+                              data-icon="lock" data-cls="w-[18px] h-[18px]"></span>
+                        <input id="regPassword" data-password type="password" required placeholder="Ví dụ: Abc@1234..." class="field"
+                               style="padding-left:2.75rem">
+                    </div>
                     <ul id="pwRules" class="mt-2 text-xs space-y-1 text-slate-500">
                         <li data-rule="dodai">○ Dài từ 8 đến 128 ký tự</li>
                         <li data-rule="so">○ Có ít nhất một chữ số</li>
@@ -64,6 +83,7 @@
     </main>
     <div id="siteFooter"></div>
 
+    <script src="stroke-icons.js"></script>
     <script src="../js/layout.js"></script>
     <script>
         // Báo ngay mật khẩu đã đúng luật chưa (cùng luật với máy chủ)
